@@ -100,6 +100,7 @@ const Footer = () => {
 
       <SecurityModal open={securityOpen} onOpenChange={setSecurityOpen} />
       <PrivacyModal open={privacyOpen} onOpenChange={setPrivacyOpen} />
+      <TermsModal open={termsOpen} onOpenChange={setTermsOpen} />
     </footer>
   );
 };
