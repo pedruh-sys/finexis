@@ -70,6 +70,13 @@ const ContactSection = () => {
                   onChange={(e) => setForm({ ...form, empresa: e.target.value })}
                 />
                 <input
+                  type="email"
+                  className={inputClass}
+                  placeholder="E-mail corporativo"
+                  value={form.email}
+                  onChange={(e) => setForm({ ...form, email: e.target.value })}
+                />
+                <input
                   className={inputClass}
                   placeholder="Cargo / Segmento"
                   value={form.cargo}
