@@ -1,3 +1,5 @@
+import logoFinexis from "@/assets/logo-finexis.png";
+
 const Footer = () => {
   return (
     <footer className="border-t border-border py-16">
@@ -5,9 +7,8 @@ const Footer = () => {
         <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-10 mb-12">
           {/* Logo */}
           <div>
-            <div className="flex items-center gap-2 mb-4">
-              <span className="text-2xl font-bold text-gradient-red">✕</span>
-              <span className="text-xl font-bold text-foreground">Finexis</span>
+            <div className="flex items-center mb-4">
+              <img src={logoFinexis} alt="Finexis" className="h-8" />
             </div>
             <p className="text-muted-foreground text-sm">
               Infraestrutura tecnológica e financeira para empresas digitais.
