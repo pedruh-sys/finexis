@@ -1,6 +1,7 @@
 import Navbar from "@/components/Navbar";
 import HeroSection from "@/components/HeroSection";
 import GradientBar from "@/components/GradientBar";
+import SectionDivider from "@/components/SectionDivider";
 import EcosystemSection from "@/components/EcosystemSection";
 import BeforeAfterSection from "@/components/BeforeAfterSection";
 import DigitalBusinessSection from "@/components/DigitalBusinessSection";
@@ -15,10 +16,15 @@ const Index = () => {
       <HeroSection />
       <GradientBar />
       <EcosystemSection />
+      <SectionDivider />
       <BeforeAfterSection />
+      <SectionDivider />
       <DigitalBusinessSection />
+      <SectionDivider />
       <PaymentSection />
+      <SectionDivider />
       <ContactSection />
+      <SectionDivider />
       <Footer />
     </div>
   );
