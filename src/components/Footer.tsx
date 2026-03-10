@@ -3,10 +3,12 @@ import { Phone, Mail, MessageCircle, ArrowUp, Linkedin, Instagram } from "lucide
 import logoFinexis from "@/assets/logo-finexis.png";
 import SecurityModal from "@/components/SecurityModal";
 import PrivacyModal from "@/components/PrivacyModal";
+import TermsModal from "@/components/TermsModal";
 
 const Footer = () => {
   const [securityOpen, setSecurityOpen] = useState(false);
   const [privacyOpen, setPrivacyOpen] = useState(false);
+  const [termsOpen, setTermsOpen] = useState(false);
 
   const scrollToTop = () => {
     window.scrollTo({ top: 0, behavior: "smooth" });
@@ -59,7 +61,7 @@ const Footer = () => {
             <h4 className="font-semibold mb-4 text-foreground">Legal</h4>
             <ul className="space-y-3 text-sm text-muted-foreground">
               <li><button onClick={() => setPrivacyOpen(true)} className="hover:text-foreground transition-colors">Políticas de Privacidade</button></li>
-              <li><a href="#" className="hover:text-foreground transition-colors">Termos de Uso</a></li>
+              <li><button onClick={() => setTermsOpen(true)} className="hover:text-foreground transition-colors">Termos de Uso</button></li>
               <li>
                 <button onClick={() => setSecurityOpen(true)} className="hover:text-foreground transition-colors">
                   Segurança
@@ -98,6 +100,7 @@ const Footer = () => {
 
       <SecurityModal open={securityOpen} onOpenChange={setSecurityOpen} />
       <PrivacyModal open={privacyOpen} onOpenChange={setPrivacyOpen} />
+      <TermsModal open={termsOpen} onOpenChange={setTermsOpen} />
     </footer>
   );
 };
