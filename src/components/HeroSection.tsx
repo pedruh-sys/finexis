@@ -41,13 +41,13 @@ const HeroSection = () => {
           <div className="flex flex-wrap gap-4">
             <a
               href="#ecosystem"
-              className="btn-primary-gradient px-7 py-3.5 rounded-lg font-semibold text-primary-foreground"
+              className="btn-primary-gradient px-7 py-3.5 rounded-full font-semibold text-primary-foreground"
             >
               Descubra a Finexis
             </a>
             <a
               href="#contact"
-              className="px-7 py-3.5 rounded-lg font-semibold border border-border hover:border-primary/50 text-foreground transition-all hover:bg-secondary"
+              className="px-7 py-3.5 rounded-full font-semibold border border-border hover:border-primary/50 text-foreground transition-all hover:bg-secondary"
             >
               Fale com especialistas
             </a>

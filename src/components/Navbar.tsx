@@ -32,7 +32,7 @@ const Navbar = () => {
           ))}
           <a
             href="#contact"
-            className="btn-primary-gradient px-5 py-2.5 rounded-lg text-sm font-semibold text-primary-foreground"
+            className="btn-primary-gradient px-5 py-2.5 rounded-full text-sm font-semibold text-primary-foreground"
           >
             Descubra a Finexis
           </a>
@@ -63,7 +63,7 @@ const Navbar = () => {
           <a
             href="#contact"
             onClick={() => setMobileOpen(false)}
-            className="btn-primary-gradient px-5 py-2.5 rounded-lg text-sm font-semibold text-primary-foreground text-center"
+            className="btn-primary-gradient px-5 py-2.5 rounded-full text-sm font-semibold text-primary-foreground text-center"
           >
             Descubra a Finexis
           </a>
