@@ -3,6 +3,7 @@ import { Phone, Mail, MessageCircle, ArrowUp, Linkedin, Instagram } from "lucide
 import logoFinexis from "@/assets/logo-finexis.png";
 import SecurityModal from "@/components/SecurityModal";
 import PrivacyModal from "@/components/PrivacyModal";
+import TermsModal from "@/components/TermsModal";
 
 const Footer = () => {
   const [securityOpen, setSecurityOpen] = useState(false);
