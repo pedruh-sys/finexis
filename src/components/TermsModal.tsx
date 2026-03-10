@@ -7,6 +7,8 @@ interface TermsModalProps {
   onOpenChange: (open: boolean) => void;
 }
 
+const sectionIcons = [Building2, Database, Settings, Share2, Cookie, ShieldCheck, UserCheck, Archive, ExternalLink, RefreshCw, Mail];
+
 const sections = [
   {
     title: "1. Quem Somos",
