@@ -1,11 +1,11 @@
 import { motion } from "framer-motion";
-import { ArrowRight, CreditCard, PieChart, Zap } from "lucide-react";
+import { ArrowRight, CreditCard, PieChart, Zap, ShoppingCart, Database, BarChart3 } from "lucide-react";
 
 const steps = [
-  { label: "Transação / Pedido", color: "bg-primary/20 text-primary" },
-  { label: "Processamento Integrado", color: "bg-accent/20 text-accent" },
-  { label: "Conciliação Automática", color: "bg-primary/20 text-primary" },
-  { label: "Dashboard Financeiro", color: "bg-accent/20 text-accent" },
+  { label: "Transação / Pedido", icon: ShoppingCart, gradient: "from-[hsl(0,85%,50%)] to-[hsl(330,80%,45%)]", glow: "shadow-[0_0_20px_hsl(0,85%,55%/0.4)]" },
+  { label: "Processamento Integrado", icon: Database, gradient: "from-[hsl(330,80%,45%)] to-[hsl(280,70%,50%)]", glow: "shadow-[0_0_20px_hsl(310,80%,50%/0.4)]" },
+  { label: "Conciliação Automática", icon: Database, gradient: "from-[hsl(280,70%,50%)] to-[hsl(260,80%,55%)]", glow: "shadow-[0_0_20px_hsl(270,70%,55%/0.4)]" },
+  { label: "Dashboard Financeiro", icon: BarChart3, gradient: "from-[hsl(260,80%,55%)] to-[hsl(240,80%,60%)]", glow: "shadow-[0_0_20px_hsl(250,80%,60%/0.4)]" },
 ];
 
 const features = [
