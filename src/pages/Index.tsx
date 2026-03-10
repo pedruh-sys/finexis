@@ -1,5 +1,6 @@
 import Navbar from "@/components/Navbar";
 import HeroSection from "@/components/HeroSection";
+import GradientBar from "@/components/GradientBar";
 import EcosystemSection from "@/components/EcosystemSection";
 import BeforeAfterSection from "@/components/BeforeAfterSection";
 import DigitalBusinessSection from "@/components/DigitalBusinessSection";
@@ -12,6 +13,7 @@ const Index = () => {
     <div className="min-h-screen">
       <Navbar />
       <HeroSection />
+      <GradientBar />
       <EcosystemSection />
       <BeforeAfterSection />
       <DigitalBusinessSection />
