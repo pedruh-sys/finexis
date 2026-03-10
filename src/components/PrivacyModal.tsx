@@ -157,12 +157,18 @@ const PrivacyModal = ({ open, onOpenChange }: PrivacyModalProps) => {
           </DialogHeader>
 
           <div className="space-y-6 text-sm leading-relaxed text-muted-foreground">
-            {sections.map((section, i) => (
-              <div key={i} className="space-y-2">
-                <h3 className="text-lg font-semibold text-foreground">{section.title}</h3>
-                <div className="space-y-2">{section.content}</div>
-              </div>
-            ))}
+            {sections.map((section, i) => {
+              const Icon = sectionIcons[i];
+              return (
+                <div key={i} className="space-y-2">
+                  <div className="flex items-center gap-2 text-foreground">
+                    <Icon className="w-4 h-4 text-primary" />
+                    <h3 className="text-lg font-semibold">{section.title}</h3>
+                  </div>
+                  <div className="space-y-2">{section.content}</div>
+                </div>
+              );
+            })}
           </div>
         </ScrollArea>
       </DialogContent>
