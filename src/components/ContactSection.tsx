@@ -1,5 +1,6 @@
 import { motion } from "framer-motion";
 import { useState } from "react";
+import { MessageCircle, Send } from "lucide-react";
 
 const ContactSection = () => {
   const [form, setForm] = useState({ nome: "", empresa: "", cargo: "", telefone: "", mensagem: "" });
@@ -10,7 +11,7 @@ const ContactSection = () => {
   };
 
   const inputClass =
-    "w-full bg-secondary border border-border rounded-lg px-4 py-3 text-foreground text-sm placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-primary/50 transition";
+    "w-full bg-[hsl(0,0%,93%)] border-none rounded-lg px-4 py-3 text-[hsl(0,0%,15%)] text-sm placeholder:text-[hsl(0,0%,45%)] focus:outline-none focus:ring-2 focus:ring-primary/50 transition";
 
   return (
     <section id="contact" className="section-darker py-24">
@@ -27,68 +28,74 @@ const ContactSection = () => {
             </h2>
             <p className="text-muted-foreground text-lg mb-8 leading-relaxed">
               Fale diretamente com nossos especialistas e saiba como
-              as soluções Finexis podem transformar a tecnologia e os
+              o ecossistema Finexis pode transformar a tecnologia e os
               pagamentos do seu negócio.
             </p>
             <a
-              href="#contact"
-              className="btn-primary-gradient inline-block px-7 py-3.5 rounded-lg font-semibold text-primary-foreground"
+              href="https://wa.me/5511999999999"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex items-center gap-3 bg-[hsl(142,70%,40%)] hover:bg-[hsl(142,70%,35%)] text-white px-8 py-4 rounded-full font-semibold text-base transition-colors"
             >
+              <MessageCircle className="w-5 h-5" />
               Falar com um Especialista
             </a>
           </motion.div>
 
           {/* Right – form */}
           <motion.div
-            className="glass-card glow-border rounded-2xl p-8"
+            className="relative rounded-2xl p-[2px] bg-gradient-to-b from-[hsl(350,80%,50%)] via-[hsl(300,70%,45%)] to-[hsl(240,80%,55%)]"
             initial={{ opacity: 0, x: 30 }}
             whileInView={{ opacity: 1, x: 0 }}
             viewport={{ once: true }}
           >
-            <h3 className="text-xl font-bold mb-2 text-center">
-              Conte-nos sobre o seu projeto ou Solicite um contato comercial.
-            </h3>
-            <p className="text-muted-foreground text-sm text-center mb-6">
-              Preencha as informações abaixo. Nossa equipe analisará o seu caso e entrará em contato em até 24 horas úteis.
-            </p>
-            <form onSubmit={handleSubmit} className="flex flex-col gap-4">
-              <input
-                className={inputClass}
-                placeholder="Nome completo"
-                value={form.nome}
-                onChange={(e) => setForm({ ...form, nome: e.target.value })}
-              />
-              <input
-                className={inputClass}
-                placeholder="Empresa"
-                value={form.empresa}
-                onChange={(e) => setForm({ ...form, empresa: e.target.value })}
-              />
-              <input
-                className={inputClass}
-                placeholder="Cargo / Segmento"
-                value={form.cargo}
-                onChange={(e) => setForm({ ...form, cargo: e.target.value })}
-              />
-              <input
-                className={inputClass}
-                placeholder="Telefone / WhatsApp"
-                value={form.telefone}
-                onChange={(e) => setForm({ ...form, telefone: e.target.value })}
-              />
-              <textarea
-                className={`${inputClass} min-h-[100px] resize-none`}
-                placeholder="Fale brevemente sobre o seu projeto"
-                value={form.mensagem}
-                onChange={(e) => setForm({ ...form, mensagem: e.target.value })}
-              />
-              <button
-                type="submit"
-                className="btn-primary-gradient w-full py-3.5 rounded-lg font-semibold text-primary-foreground mt-2"
-              >
-                Solicitar Contato
-              </button>
-            </form>
+            <div className="bg-white rounded-2xl p-8">
+              <h3 className="text-xl font-bold mb-2 text-[hsl(0,0%,10%)]">
+                Conte-nos sobre o seu projeto ou Solicite um contato comercial.
+              </h3>
+              <p className="text-[hsl(0,0%,45%)] text-sm mb-6">
+                Preencha as informações abaixo. Nossa equipe analisará o seu cenário e entrará em contato com a melhor solução.
+              </p>
+              <form onSubmit={handleSubmit} className="flex flex-col gap-4">
+                <input
+                  className={inputClass}
+                  placeholder="Nome completo"
+                  value={form.nome}
+                  onChange={(e) => setForm({ ...form, nome: e.target.value })}
+                />
+                <input
+                  className={inputClass}
+                  placeholder="Empresa"
+                  value={form.empresa}
+                  onChange={(e) => setForm({ ...form, empresa: e.target.value })}
+                />
+                <input
+                  className={inputClass}
+                  placeholder="Cargo / Segmento"
+                  value={form.cargo}
+                  onChange={(e) => setForm({ ...form, cargo: e.target.value })}
+                />
+                <input
+                  className={inputClass}
+                  placeholder="Telefone / WhatsApp corporativo"
+                  value={form.telefone}
+                  onChange={(e) => setForm({ ...form, telefone: e.target.value })}
+                />
+                <textarea
+                  className={`${inputClass} min-h-[100px] resize-y`}
+                  placeholder="Fale brevemente sobre o seu desafio ou projeto"
+                  value={form.mensagem}
+                  onChange={(e) => setForm({ ...form, mensagem: e.target.value })}
+                />
+                <button
+                  type="submit"
+                  className="w-full py-3.5 rounded-lg font-semibold text-white mt-2 bg-gradient-to-r from-[hsl(350,80%,50%)] via-[hsl(300,70%,45%)] to-[hsl(240,80%,55%)] hover:opacity-90 transition-opacity flex items-center justify-center gap-2"
+                >
+                  <Send className="w-4 h-4" />
+                  Solicitar Contato
+                </button>
+              </form>
+            </div>
           </motion.div>
         </div>
       </div>
