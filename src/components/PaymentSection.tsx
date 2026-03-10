@@ -56,8 +56,9 @@ const PaymentSection = () => {
           viewport={{ once: true }}
         >
           {steps.map((step, i) => (
-            <div key={i} className="flex items-center gap-3">
-              <span className={`${step.color} px-5 py-2.5 rounded-full text-sm font-semibold whitespace-nowrap`}>
+            <div key={i} className="flex items-center gap-3 md:gap-4">
+              <span className={`bg-gradient-to-r ${step.gradient} ${step.glow} px-5 py-2.5 rounded-full text-sm font-semibold whitespace-nowrap flex items-center gap-2 text-primary-foreground`}>
+                <step.icon className="w-4 h-4" />
                 {step.label}
               </span>
               {i < steps.length - 1 && <ArrowRight className="w-4 h-4 text-muted-foreground hidden sm:block" />}
