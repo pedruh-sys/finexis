@@ -19,7 +19,7 @@ const HeroSection = () => {
       {/* Glow effect */}
       <div className="absolute top-1/4 right-1/4 w-[600px] h-[600px] bg-primary/10 rounded-full blur-[150px] animate-glow-pulse z-0" />
 
-      <div className="container mx-auto px-4 relative z-10">
+      <div className="container mx-auto relative z-10">
         <motion.div
           className="max-w-2xl"
           initial={{ opacity: 0, x: -40 }}

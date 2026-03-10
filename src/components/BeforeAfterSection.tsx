@@ -16,7 +16,7 @@ const BeforeAfterSection = () => {
 
   return (
     <section className="section-dark py-24">
-      <div className="container mx-auto px-4">
+      <div className="container mx-auto">
         <motion.div
           className="text-center mb-16"
           initial={{ opacity: 0, y: 30 }}
@@ -34,7 +34,7 @@ const BeforeAfterSection = () => {
 
         <motion.div
           ref={containerRef}
-          className="relative max-w-4xl mx-auto rounded-2xl overflow-hidden cursor-col-resize select-none aspect-video"
+          className="relative rounded-2xl overflow-hidden cursor-col-resize select-none aspect-video"
           onMouseMove={(e) => handleMove(e.clientX)}
           onTouchMove={(e) => handleMove(e.touches[0].clientX)}
           initial={{ opacity: 0, scale: 0.95 }}
