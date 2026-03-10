@@ -4,12 +4,24 @@ import heroImage from "@/assets/hero-image.png";
 const HeroSection = () => {
   return (
     <section id="hero" className="relative min-h-screen flex items-center overflow-hidden pt-20">
-      {/* Background glow */}
-      <div className="absolute top-1/4 right-0 w-[600px] h-[600px] bg-primary/10 rounded-full blur-[150px] animate-glow-pulse" />
-      
-      <div className="container mx-auto px-4 grid lg:grid-cols-2 gap-12 items-center">
-        {/* Left */}
+      {/* Full background image */}
+      <div className="absolute inset-0 z-0">
+        <img
+          src={heroImage}
+          alt=""
+          className="absolute right-0 top-0 h-full w-full object-cover object-right opacity-60 lg:opacity-80"
+        />
+        {/* Gradient overlay for text readability */}
+        <div className="absolute inset-0 bg-gradient-to-r from-background via-background/90 to-transparent" />
+        <div className="absolute inset-0 bg-gradient-to-t from-background via-transparent to-background/50" />
+      </div>
+
+      {/* Glow effect */}
+      <div className="absolute top-1/4 right-1/4 w-[600px] h-[600px] bg-primary/10 rounded-full blur-[150px] animate-glow-pulse z-0" />
+
+      <div className="container mx-auto px-4 relative z-10">
         <motion.div
+          className="max-w-2xl"
           initial={{ opacity: 0, x: -40 }}
           animate={{ opacity: 1, x: 0 }}
           transition={{ duration: 0.7 }}
@@ -40,21 +52,6 @@ const HeroSection = () => {
               Fale com especialistas
             </a>
           </div>
-        </motion.div>
-
-        {/* Right */}
-        <motion.div
-          className="relative flex justify-center lg:justify-end"
-          initial={{ opacity: 0, x: 40 }}
-          animate={{ opacity: 1, x: 0 }}
-          transition={{ duration: 0.7, delay: 0.2 }}
-        >
-          <div className="absolute inset-0 bg-primary/20 rounded-full blur-[100px] scale-75 animate-glow-pulse" />
-          <img
-            src={heroImage}
-            alt="Finexis payment interface"
-            className="relative z-10 w-full max-w-2xl rounded-2xl"
-          />
         </motion.div>
       </div>
     </section>
