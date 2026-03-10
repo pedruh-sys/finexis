@@ -6,7 +6,7 @@ const GradientBar = () => {
       <div className="container mx-auto px-4 flex items-center justify-center gap-3">
         <img src={logoFinexis} alt="Finexis" className="h-5 w-auto" />
         <span className="text-sm font-semibold text-white tracking-wide">
-          Finexis Software
+          Software
         </span>
         <span className="text-white/60">|</span>
         <span className="text-sm text-white/90">
