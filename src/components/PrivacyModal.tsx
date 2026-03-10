@@ -1,11 +1,13 @@
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { ScrollArea } from "@/components/ui/scroll-area";
-import { FileText } from "lucide-react";
+import { FileText, Building2, Database, Settings, Share2, Cookie, ShieldCheck, UserCheck, Archive, ExternalLink, RefreshCw, Mail } from "lucide-react";
 
 interface PrivacyModalProps {
   open: boolean;
   onOpenChange: (open: boolean) => void;
 }
+
+const sectionIcons = [Building2, Database, Settings, Share2, Cookie, ShieldCheck, UserCheck, Archive, ExternalLink, RefreshCw, Mail];
 
 const sections = [
   {
@@ -155,12 +157,18 @@ const PrivacyModal = ({ open, onOpenChange }: PrivacyModalProps) => {
           </DialogHeader>
 
           <div className="space-y-6 text-sm leading-relaxed text-muted-foreground">
-            {sections.map((section, i) => (
-              <div key={i} className="space-y-2">
-                <h3 className="text-lg font-semibold text-foreground">{section.title}</h3>
-                <div className="space-y-2">{section.content}</div>
-              </div>
-            ))}
+            {sections.map((section, i) => {
+              const Icon = sectionIcons[i];
+              return (
+                <div key={i} className="space-y-2">
+                  <div className="flex items-center gap-2 text-foreground">
+                    <Icon className="w-4 h-4 text-primary" />
+                    <h3 className="text-lg font-semibold">{section.title}</h3>
+                  </div>
+                  <div className="space-y-2">{section.content}</div>
+                </div>
+              );
+            })}
           </div>
         </ScrollArea>
       </DialogContent>
