@@ -2,9 +2,11 @@ import { useState } from "react";
 import { Phone, Mail, MessageCircle, ArrowUp, Linkedin, Instagram } from "lucide-react";
 import logoFinexis from "@/assets/logo-finexis.png";
 import SecurityModal from "@/components/SecurityModal";
+import PrivacyModal from "@/components/PrivacyModal";
 
 const Footer = () => {
   const [securityOpen, setSecurityOpen] = useState(false);
+  const [privacyOpen, setPrivacyOpen] = useState(false);
 
   const scrollToTop = () => {
     window.scrollTo({ top: 0, behavior: "smooth" });
@@ -56,7 +58,7 @@ const Footer = () => {
           <div>
             <h4 className="font-semibold mb-4 text-foreground">Legal</h4>
             <ul className="space-y-3 text-sm text-muted-foreground">
-              <li><a href="#" className="hover:text-foreground transition-colors">Políticas de Privacidade</a></li>
+              <li><button onClick={() => setPrivacyOpen(true)} className="hover:text-foreground transition-colors">Políticas de Privacidade</button></li>
               <li><a href="#" className="hover:text-foreground transition-colors">Termos de Uso</a></li>
               <li>
                 <button onClick={() => setSecurityOpen(true)} className="hover:text-foreground transition-colors">
@@ -95,6 +97,7 @@ const Footer = () => {
       </div>
 
       <SecurityModal open={securityOpen} onOpenChange={setSecurityOpen} />
+      <PrivacyModal open={privacyOpen} onOpenChange={setPrivacyOpen} />
     </footer>
   );
 };
