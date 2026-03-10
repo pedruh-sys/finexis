@@ -2,9 +2,11 @@ import { useState } from "react";
 import { Phone, Mail, MessageCircle, ArrowUp, Linkedin, Instagram } from "lucide-react";
 import logoFinexis from "@/assets/logo-finexis.png";
 import SecurityModal from "@/components/SecurityModal";
+import PrivacyModal from "@/components/PrivacyModal";
 
 const Footer = () => {
   const [securityOpen, setSecurityOpen] = useState(false);
+  const [privacyOpen, setPrivacyOpen] = useState(false);
 
   const scrollToTop = () => {
     window.scrollTo({ top: 0, behavior: "smooth" });
