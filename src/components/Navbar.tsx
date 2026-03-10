@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { Menu, X } from "lucide-react";
+import logoFinexis from "@/assets/logo-finexis.png";
 
 const Navbar = () => {
   const [mobileOpen, setMobileOpen] = useState(false);

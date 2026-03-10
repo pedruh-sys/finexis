@@ -1,3 +1,5 @@
+import logoFinexis from "@/assets/logo-finexis.png";
+
 const Footer = () => {
   return (
     <footer className="border-t border-border py-16">
