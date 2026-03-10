@@ -3,7 +3,7 @@ import { useState } from "react";
 import { MessageCircle, Send } from "lucide-react";
 
 const ContactSection = () => {
-  const [form, setForm] = useState({ nome: "", empresa: "", cargo: "", telefone: "", mensagem: "" });
+  const [form, setForm] = useState({ nome: "", empresa: "", email: "", cargo: "", telefone: "", mensagem: "" });
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
