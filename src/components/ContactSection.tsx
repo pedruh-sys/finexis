@@ -89,7 +89,7 @@ const ContactSection = () => {
                 />
                 <button
                   type="submit"
-                  className="w-full py-3.5 rounded-lg font-semibold text-white mt-2 bg-gradient-to-r from-[hsl(350,80%,50%)] via-[hsl(300,70%,45%)] to-[hsl(240,80%,55%)] hover:opacity-90 transition-opacity flex items-center justify-center gap-2"
+                  className="w-full py-3.5 rounded-full font-semibold text-white mt-2 bg-gradient-to-r from-[hsl(350,80%,50%)] via-[hsl(300,70%,45%)] to-[hsl(240,80%,55%)] hover:opacity-90 transition-opacity flex items-center justify-center gap-2"
                 >
                   <Send className="w-4 h-4" />
                   Solicitar Contato
