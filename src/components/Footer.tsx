@@ -97,6 +97,7 @@ const Footer = () => {
       </div>
 
       <SecurityModal open={securityOpen} onOpenChange={setSecurityOpen} />
+      <PrivacyModal open={privacyOpen} onOpenChange={setPrivacyOpen} />
     </footer>
   );
 };
