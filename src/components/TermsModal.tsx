@@ -1,6 +1,6 @@
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { ScrollArea } from "@/components/ui/scroll-area";
-import { FileText } from "lucide-react";
+import { FileText, Building2, Database, Settings, Share2, Cookie, ShieldCheck, UserCheck, Archive, ExternalLink, RefreshCw, Mail } from "lucide-react";
 
 interface TermsModalProps {
   open: boolean;
