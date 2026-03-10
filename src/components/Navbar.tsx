@@ -15,9 +15,8 @@ const Navbar = () => {
   return (
     <nav className="fixed top-0 left-0 right-0 z-50 glass-card border-b border-border/50">
       <div className="container mx-auto flex items-center justify-between py-4 px-4">
-        <a href="#hero" className="flex items-center gap-2">
-          <span className="text-2xl font-bold text-gradient-red">✕</span>
-          <span className="text-xl font-bold text-foreground">Finexis</span>
+        <a href="#hero" className="flex items-center">
+          <img src={logoFinexis} alt="Finexis" className="h-8" />
         </a>
 
         {/* Desktop */}
