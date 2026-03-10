@@ -58,7 +58,7 @@ const Footer = () => {
           <div>
             <h4 className="font-semibold mb-4 text-foreground">Legal</h4>
             <ul className="space-y-3 text-sm text-muted-foreground">
-              <li><a href="#" className="hover:text-foreground transition-colors">Políticas de Privacidade</a></li>
+              <li><button onClick={() => setPrivacyOpen(true)} className="hover:text-foreground transition-colors">Políticas de Privacidade</button></li>
               <li><a href="#" className="hover:text-foreground transition-colors">Termos de Uso</a></li>
               <li>
                 <button onClick={() => setSecurityOpen(true)} className="hover:text-foreground transition-colors">
