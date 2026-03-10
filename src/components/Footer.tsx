@@ -7,7 +7,7 @@ const Footer = () => {
 
   return (
     <footer className="border-t border-border py-16">
-      <div className="container mx-auto px-4">
+      <div className="container mx-auto">
         <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-10 mb-12">
           <div>
             <div className="flex items-center mb-4">

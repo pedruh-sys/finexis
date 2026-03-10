@@ -15,7 +15,7 @@ const ContactSection = () => {
 
   return (
     <section id="contact" className="section-darker py-24">
-      <div className="container mx-auto px-4">
+      <div className="container mx-auto">
         <div className="grid lg:grid-cols-2 gap-16 items-center">
           {/* Left */}
           <motion.div
