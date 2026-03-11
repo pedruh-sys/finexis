@@ -104,7 +104,7 @@ const UsersPage = () => {
 
     try {
       const { data, error } = await supabase.functions.invoke("invite-user", {
-        body: { email: inviteEmail, role: inviteRole },
+        body: { email: inviteEmail, role: inviteRole, siteUrl: window.location.origin },
       });
 
       if (error) throw error;
