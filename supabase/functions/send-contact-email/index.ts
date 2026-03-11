@@ -1,4 +1,5 @@
 import nodemailer from "npm:nodemailer@6.9.10";
+import { createClient } from "npm:@supabase/supabase-js@2.49.1";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
@@ -29,21 +30,18 @@ function internalLeadEmail(data: Record<string, string>) {
   <table width="100%" cellpadding="0" cellspacing="0" style="background:${BRAND.gray};padding:32px 0;">
     <tr><td align="center">
       <table width="600" cellpadding="0" cellspacing="0" style="background:${BRAND.white};border-radius:12px;overflow:hidden;box-shadow:0 2px 12px rgba(0,0,0,0.08);">
-        <!-- Header -->
         <tr>
           <td style="background:linear-gradient(135deg,${BRAND.dark},${BRAND.darkCard});padding:28px 32px;text-align:center;">
             <img src="${BRAND.logo}" alt="Finexis" width="140" style="display:inline-block;margin-bottom:12px;" />
             <p style="margin:0;color:${BRAND.primary};font-size:13px;letter-spacing:2px;text-transform:uppercase;font-weight:600;">Novo Lead Recebido</p>
           </td>
         </tr>
-        <!-- Title -->
         <tr>
           <td style="padding:28px 32px 12px;">
             <h1 style="margin:0;font-size:22px;color:${BRAND.dark};font-weight:700;">Novo contato recebido pelo site</h1>
             <p style="margin:8px 0 0;font-size:14px;color:${BRAND.grayText};">Um potencial cliente preencheu o formulário de contato.</p>
           </td>
         </tr>
-        <!-- Card -->
         <tr>
           <td style="padding:12px 32px 28px;">
             <table width="100%" cellpadding="0" cellspacing="0" style="background:${BRAND.gray};border-radius:8px;border:1px solid ${BRAND.border};">
@@ -61,7 +59,6 @@ function internalLeadEmail(data: Record<string, string>) {
             </table>
           </td>
         </tr>
-        <!-- Footer -->
         <tr>
           <td style="background:${BRAND.dark};padding:20px 32px;text-align:center;">
             <p style="margin:0;font-size:12px;color:${BRAND.grayText};">Este e-mail foi gerado automaticamente pelo site <a href="${BRAND.site}" style="color:${BRAND.primary};text-decoration:none;">finexis.com.br</a></p>
@@ -100,17 +97,14 @@ function clientConfirmationEmail(nome: string) {
   <table width="100%" cellpadding="0" cellspacing="0" style="background:${BRAND.gray};padding:32px 0;">
     <tr><td align="center">
       <table width="600" cellpadding="0" cellspacing="0" style="background:${BRAND.white};border-radius:12px;overflow:hidden;box-shadow:0 2px 12px rgba(0,0,0,0.08);">
-        <!-- Header -->
         <tr>
           <td style="background:linear-gradient(135deg,${BRAND.dark},${BRAND.darkCard});padding:32px;text-align:center;">
             <img src="${BRAND.logo}" alt="Finexis" width="160" style="display:inline-block;" />
           </td>
         </tr>
-        <!-- Accent bar -->
         <tr>
           <td style="height:4px;background:linear-gradient(90deg,${BRAND.primary},${BRAND.primaryDark});"></td>
         </tr>
-        <!-- Body -->
         <tr>
           <td style="padding:36px 40px;">
             <h1 style="margin:0 0 20px;font-size:22px;color:${BRAND.dark};font-weight:700;">Recebemos seu contato!</h1>
@@ -126,7 +120,6 @@ function clientConfirmationEmail(nome: string) {
             <p style="margin:0 0 24px;font-size:15px;color:#333;line-height:1.7;">
               Se sua solicitação for urgente, você também pode entrar em contato diretamente pelos nossos canais oficiais.
             </p>
-            <!-- CTA -->
             <table cellpadding="0" cellspacing="0">
               <tr>
                 <td style="background:${BRAND.primary};border-radius:8px;">
@@ -139,7 +132,6 @@ function clientConfirmationEmail(nome: string) {
             </p>
           </td>
         </tr>
-        <!-- Footer -->
         <tr>
           <td style="background:${BRAND.dark};padding:24px 32px;text-align:center;">
             <p style="margin:0 0 8px;font-size:13px;color:#aaa;">Finexis – Tecnologia e Pagamentos</p>
@@ -170,6 +162,27 @@ Deno.serve(async (req) => {
       );
     }
 
+    // Save lead to database
+    const supabaseAdmin = createClient(
+      Deno.env.get("SUPABASE_URL")!,
+      Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!
+    );
+
+    const { error: dbError } = await supabaseAdmin.from("leads").insert({
+      name: nome,
+      email,
+      company: empresa || null,
+      role: cargo || null,
+      phone: telefone || null,
+      message: mensagem || null,
+      status: "new",
+    });
+
+    if (dbError) {
+      console.error("DB insert error:", dbError);
+    }
+
+    // Send emails
     const transport = nodemailer.createTransport({
       host: Deno.env.get("SMTP_HOST"),
       port: Number(Deno.env.get("SMTP_PORT")),
@@ -182,7 +195,6 @@ Deno.serve(async (req) => {
 
     const smtpUser = Deno.env.get("SMTP_USER")!;
 
-    // 1. Internal lead email
     await transport.sendMail({
       from: `"Finexis" <${smtpUser}>`,
       to: smtpUser,
@@ -191,7 +203,6 @@ Deno.serve(async (req) => {
       html: internalLeadEmail({ nome, empresa, email, cargo, telefone, mensagem }),
     });
 
-    // 2. Client confirmation email
     await transport.sendMail({
       from: `"Finexis" <${smtpUser}>`,
       to: email,
