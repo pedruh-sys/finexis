@@ -8,6 +8,7 @@ import Index from "./pages/Index.tsx";
 import NotFound from "./pages/NotFound.tsx";
 import Login from "./pages/Login.tsx";
 import SetPassword from "./pages/SetPassword.tsx";
+import ResetPassword from "./pages/ResetPassword.tsx";
 import DashboardHome from "./pages/dashboard/DashboardHome.tsx";
 import LeadsPage from "./pages/dashboard/LeadsPage.tsx";
 import UsersPage from "./pages/dashboard/UsersPage.tsx";
@@ -25,6 +26,7 @@ const App = () => (
             <Route path="/" element={<Index />} />
             <Route path="/login" element={<Login />} />
             <Route path="/set-password" element={<SetPassword />} />
+            <Route path="/reset-password" element={<ResetPassword />} />
             <Route path="/dashboard" element={<DashboardHome />} />
             <Route path="/dashboard/leads" element={<LeadsPage />} />
             <Route path="/dashboard/users" element={<UsersPage />} />
