@@ -69,7 +69,8 @@ Deno.serve(async (req) => {
       });
     }
 
-    const { email, role } = await req.json();
+    const { email: rawEmail, role, siteUrl: requestedSiteUrl } = await req.json();
+    const email = String(rawEmail || "").trim().toLowerCase();
 
     if (!email || !role) {
       return new Response(JSON.stringify({ error: "E-mail e perfil são obrigatórios." }), {
@@ -94,7 +95,7 @@ Deno.serve(async (req) => {
           perPage: 1000,
         });
         const existing = existingUsers?.users?.find(
-          (u: { email?: string }) => u.email?.toLowerCase() === String(email).toLowerCase()
+          (u: { email?: string }) => u.email?.toLowerCase() === email
         );
         if (!existing) {
           return new Response(JSON.stringify({ error: "Usuário existe mas não foi possível localizá-lo." }), {
@@ -137,18 +138,21 @@ Deno.serve(async (req) => {
       });
     }
 
-    // Extract the token_hash from the action_link and build a custom invite URL
-    // This avoids the Supabase /verify redirect that can consume the one-time token via browser prefetch
     const actionLink = linkData?.properties?.action_link || "";
-    let tokenHash = "";
-    try {
-      const url = new URL(actionLink);
-      tokenHash = url.searchParams.get("token") || "";
-    } catch {
-      console.error("Failed to parse action_link:", actionLink);
+
+    // Use the hashed token returned by auth API (correct value for verifyOtp token_hash)
+    let tokenHash = linkData?.properties?.hashed_token || "";
+
+    if (!tokenHash && actionLink) {
+      try {
+        const url = new URL(actionLink);
+        tokenHash = url.searchParams.get("token_hash") || url.searchParams.get("token") || "";
+      } catch {
+        console.error("Failed to parse action_link:", actionLink);
+      }
     }
 
-    const siteUrl = "https://finexis.lovable.app";
+    const siteUrl = getSafeSiteUrl(requestedSiteUrl, req.headers.get("origin"));
     const inviteLink = tokenHash
       ? `${siteUrl}/set-password?token=${encodeURIComponent(tokenHash)}&type=recovery&email=${encodeURIComponent(email)}`
       : actionLink;
