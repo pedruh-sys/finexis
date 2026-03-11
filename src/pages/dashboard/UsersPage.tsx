@@ -137,7 +137,7 @@ const UsersPage = () => {
     setRegeneratingUserId(user.user_id);
     try {
       const { data, error } = await supabase.functions.invoke("invite-user", {
-        body: { email: user.email, role: user.role },
+        body: { email: user.email, role: user.role, siteUrl: window.location.origin },
       });
 
       if (error) throw error;
