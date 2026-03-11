@@ -234,7 +234,7 @@ const SetPassword = () => {
           ) : (
             <form onSubmit={handleSetPassword} className="space-y-5">
               <div>
-                <label className="text-sm font-medium text-foreground mb-1.5 block">E-mail de acesso</label>
+                <label htmlFor="invite-email" className="text-sm font-medium text-foreground mb-1.5 block">E-mail de acesso</label>
                 <div className="w-full px-4 py-2.5 bg-secondary border border-border rounded-lg text-foreground text-sm">
                   {inviteEmail || "E-mail do convite"}
                 </div>
