@@ -3,7 +3,7 @@ import { supabase } from "@/integrations/supabase/client";
 import DashboardLayout from "@/components/dashboard/DashboardLayout";
 import { useAuth } from "@/hooks/useAuth";
 import { toast } from "sonner";
-import { UserPlus, Loader2, Trash2, Copy, Check, Link as LinkIcon } from "lucide-react";
+import { UserPlus, Loader2, Trash2, Copy, Check, Link as LinkIcon, RefreshCw } from "lucide-react";
 import { Navigate } from "react-router-dom";
 import {
   AlertDialog,
@@ -42,6 +42,9 @@ const UsersPage = () => {
   const [copied, setCopied] = useState(false);
   const [userToDelete, setUserToDelete] = useState<UserWithRole | null>(null);
   const [deletingRoleId, setDeletingRoleId] = useState<string | null>(null);
+  const [regeneratingUserId, setRegeneratingUserId] = useState<string | null>(null);
+  const [userLinkMap, setUserLinkMap] = useState<Record<string, string>>({});
+  const [copiedUserId, setCopiedUserId] = useState<string | null>(null);
 
   const fetchUsers = async () => {
     try {
@@ -130,12 +133,46 @@ const UsersPage = () => {
     }
   };
 
-  const handleCopyLink = async () => {
+  const handleRegenerateLink = async (user: UserWithRole) => {
+    setRegeneratingUserId(user.user_id);
     try {
-      await navigator.clipboard.writeText(generatedLink);
-      setCopied(true);
+      const { data, error } = await supabase.functions.invoke("invite-user", {
+        body: { email: user.email, role: user.role },
+      });
+
+      if (error) throw error;
+
+      const response = data as { inviteLink?: string; error?: string } | null;
+      if (response?.error) {
+        toast.error(response.error);
+        return;
+      }
+
+      const link = response?.inviteLink;
+      if (link) {
+        setUserLinkMap((prev) => ({ ...prev, [user.user_id]: link }));
+        toast.success("Novo link gerado! Copie e envie para o usuário.");
+      }
+    } catch (err) {
+      console.error("Erro ao regenerar link:", err);
+      toast.error("Erro ao gerar novo link.");
+    } finally {
+      setRegeneratingUserId(null);
+    }
+  };
+
+  const handleCopyLink = async (link?: string, userId?: string) => {
+    const linkToCopy = link || generatedLink;
+    try {
+      await navigator.clipboard.writeText(linkToCopy);
+      if (userId) {
+        setCopiedUserId(userId);
+        setTimeout(() => setCopiedUserId(null), 2000);
+      } else {
+        setCopied(true);
+        setTimeout(() => setCopied(false), 2000);
+      }
       toast.success("Link copiado!");
-      setTimeout(() => setCopied(false), 2000);
     } catch {
       toast.error("Erro ao copiar. Selecione e copie manualmente.");
     }
@@ -146,6 +183,7 @@ const UsersPage = () => {
 
     if (!currentUser) {
       toast.error("Aguarde o carregamento da sessão e tente novamente.");
+      setUserToDelete(null);
       return;
     }
 
@@ -159,6 +197,7 @@ const UsersPage = () => {
       const adminCount = users.filter((u) => u.role === "admin").length;
       if (adminCount <= 1) {
         toast.error("Não é possível remover o último administrador.");
+        setUserToDelete(null);
         return;
       }
     }
@@ -183,6 +222,8 @@ const UsersPage = () => {
       setUserToDelete(null);
     }
   };
+
+  const isPending = (u: UserWithRole) => !u.full_name || u.full_name.trim() === "";
 
   return (
     <DashboardLayout>
@@ -248,7 +289,7 @@ const UsersPage = () => {
                     onClick={(e) => (e.target as HTMLInputElement).select()}
                   />
                   <button
-                    onClick={handleCopyLink}
+                    onClick={() => handleCopyLink()}
                     className="flex items-center gap-1.5 px-4 py-2 rounded-lg text-sm font-medium text-primary-foreground btn-primary-gradient shrink-0"
                   >
                     {copied ? <Check className="w-4 h-4" /> : <Copy className="w-4 h-4" />}
@@ -270,6 +311,7 @@ const UsersPage = () => {
                 <th className="text-left p-4 text-muted-foreground font-medium">E-mail</th>
                 <th className="text-left p-4 text-muted-foreground font-medium hidden md:table-cell">Nome</th>
                 <th className="text-left p-4 text-muted-foreground font-medium">Perfil</th>
+                <th className="text-left p-4 text-muted-foreground font-medium">Status</th>
                 <th className="text-left p-4 text-muted-foreground font-medium">Ações</th>
               </tr>
             </thead>
@@ -284,25 +326,70 @@ const UsersPage = () => {
                     </span>
                   </td>
                   <td className="p-4">
-                    {currentUser && u.user_id !== currentUser.id && (
-                      <button
-                        onClick={() => setUserToDelete(u)}
-                        disabled={deletingRoleId === u.role_id}
-                        className="text-muted-foreground hover:text-destructive transition-colors disabled:opacity-60"
-                      >
-                        {deletingRoleId === u.role_id ? (
-                          <Loader2 className="w-4 h-4 animate-spin" />
-                        ) : (
-                          <Trash2 className="w-4 h-4" />
-                        )}
-                      </button>
+                    {isPending(u) ? (
+                      <span className="text-xs px-2.5 py-1 rounded-full bg-yellow-500/20 text-yellow-400">
+                        Pendente
+                      </span>
+                    ) : (
+                      <span className="text-xs px-2.5 py-1 rounded-full bg-green-500/20 text-green-400">
+                        Ativo
+                      </span>
                     )}
+                  </td>
+                  <td className="p-4">
+                    <div className="flex items-center gap-2">
+                      {/* Regenerate link for pending users */}
+                      {isPending(u) && (
+                        <>
+                          <button
+                            onClick={() => handleRegenerateLink(u)}
+                            disabled={regeneratingUserId === u.user_id}
+                            className="text-muted-foreground hover:text-primary transition-colors disabled:opacity-60"
+                            title="Gerar novo link de convite"
+                          >
+                            {regeneratingUserId === u.user_id ? (
+                              <Loader2 className="w-4 h-4 animate-spin" />
+                            ) : (
+                              <RefreshCw className="w-4 h-4" />
+                            )}
+                          </button>
+                          {userLinkMap[u.user_id] && (
+                            <button
+                              onClick={() => handleCopyLink(userLinkMap[u.user_id], u.user_id)}
+                              className="text-muted-foreground hover:text-primary transition-colors"
+                              title="Copiar link"
+                            >
+                              {copiedUserId === u.user_id ? (
+                                <Check className="w-4 h-4 text-green-400" />
+                              ) : (
+                                <Copy className="w-4 h-4" />
+                              )}
+                            </button>
+                          )}
+                        </>
+                      )}
+                      {/* Delete */}
+                      {currentUser && u.user_id !== currentUser.id && (
+                        <button
+                          onClick={() => setUserToDelete(u)}
+                          disabled={deletingRoleId === u.role_id}
+                          className="text-muted-foreground hover:text-destructive transition-colors disabled:opacity-60"
+                          title="Remover usuário"
+                        >
+                          {deletingRoleId === u.role_id ? (
+                            <Loader2 className="w-4 h-4 animate-spin" />
+                          ) : (
+                            <Trash2 className="w-4 h-4" />
+                          )}
+                        </button>
+                      )}
+                    </div>
                   </td>
                 </tr>
               ))}
               {users.length === 0 && (
                 <tr>
-                  <td colSpan={4} className="p-8 text-center text-muted-foreground">
+                  <td colSpan={5} className="p-8 text-center text-muted-foreground">
                     Nenhum usuário encontrado.
                   </td>
                 </tr>
@@ -325,7 +412,7 @@ const UsersPage = () => {
             <AlertDialogAction
               onClick={confirmDeleteRole}
               disabled={!!deletingRoleId}
-              className="btn-primary-gradient text-primary-foreground"
+              className="bg-destructive text-destructive-foreground hover:bg-destructive/90"
             >
               {deletingRoleId ? "Removendo..." : "Sim, deletar"}
             </AlertDialogAction>
