@@ -19,20 +19,29 @@ const SetPassword = () => {
 
     const initializeInviteSession = async () => {
       try {
-        const hashParams = new URLSearchParams(window.location.hash.replace(/^#/, ""));
         const queryParams = new URLSearchParams(window.location.search);
+        const hashParams = new URLSearchParams(window.location.hash.replace(/^#/, ""));
 
+        const token = queryParams.get("token");
+        const type = queryParams.get("type");
+        const email = queryParams.get("email");
         const accessToken = hashParams.get("access_token");
         const refreshToken = hashParams.get("refresh_token");
         const code = queryParams.get("code");
 
-        const hasInviteToken = Boolean(code || (accessToken && refreshToken));
-
-        if (hasInviteToken) {
+        // Clear any existing session to avoid conflicts
+        if (token || code || accessToken) {
           await supabase.auth.signOut({ scope: "local" });
         }
 
-        if (code) {
+        if (token && type === "recovery" && email) {
+          // Custom token flow: verify OTP directly on client (avoids /verify redirect issues)
+          const { error } = await supabase.auth.verifyOtp({
+            token_hash: token,
+            type: "recovery",
+          });
+          if (error) throw error;
+        } else if (code) {
           const { error } = await supabase.auth.exchangeCodeForSession(code);
           if (error) throw error;
         } else if (accessToken && refreshToken) {
@@ -43,9 +52,7 @@ const SetPassword = () => {
           if (error) throw error;
         }
 
-        const {
-          data: { session },
-        } = await supabase.auth.getSession();
+        const { data: { session } } = await supabase.auth.getSession();
 
         if (!mounted) return;
 
@@ -56,20 +63,22 @@ const SetPassword = () => {
           setSessionReady(false);
           setSessionError("Sessão não encontrada. Peça um novo link de convite.");
         }
-      } catch (err) {
+      } catch (err: any) {
         console.error("Erro ao validar sessão do convite:", err);
         if (mounted) {
           setSessionReady(false);
-          setSessionError("Link inválido ou expirado. Peça um novo convite.");
+          setSessionError(
+            err?.message?.includes("expired")
+              ? "Link expirado. Peça um novo convite ao administrador."
+              : "Link inválido ou expirado. Peça um novo convite."
+          );
         }
       } finally {
         if (mounted) setInitializingSession(false);
       }
     };
 
-    const {
-      data: { subscription },
-    } = supabase.auth.onAuthStateChange((event, session) => {
+    const { data: { subscription } } = supabase.auth.onAuthStateChange((event, session) => {
       if (!mounted) return;
       if ((event === "PASSWORD_RECOVERY" || event === "SIGNED_IN") && session) {
         setSessionReady(true);
@@ -125,10 +134,7 @@ const SetPassword = () => {
       }
 
       try {
-        const {
-          data: { user },
-        } = await supabase.auth.getUser();
-
+        const { data: { user } } = await supabase.auth.getUser();
         if (user) {
           await supabase.from("profiles").update({ full_name: fullName.trim() }).eq("id", user.id);
         }
