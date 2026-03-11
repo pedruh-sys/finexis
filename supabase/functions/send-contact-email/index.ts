@@ -1,14 +1,14 @@
-import { SmtpClient } from "https://deno.land/x/denomailer@1.6.0/mod.ts";
+import nodemailer from "npm:nodemailer@6.9.10";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
   "Access-Control-Allow-Headers":
-    "authorization, x-client-info, apikey, content-type",
+    "authorization, x-client-info, apikey, content-type, x-supabase-client-platform, x-supabase-client-platform-version, x-supabase-client-runtime, x-supabase-client-runtime-version",
 };
 
 Deno.serve(async (req) => {
   if (req.method === "OPTIONS") {
-    return new Response(null, { headers: corsHeaders });
+    return new Response("ok", { headers: corsHeaders });
   }
 
   try {
@@ -22,13 +22,14 @@ Deno.serve(async (req) => {
       );
     }
 
-    const client = new SmtpClient();
-
-    await client.connectTLS({
-      hostname: Deno.env.get("SMTP_HOST")!,
-      port: Number(Deno.env.get("SMTP_PORT")!),
-      username: Deno.env.get("SMTP_USER")!,
-      password: Deno.env.get("SMTP_PASS")!,
+    const transport = nodemailer.createTransport({
+      host: Deno.env.get("SMTP_HOST"),
+      port: Number(Deno.env.get("SMTP_PORT")),
+      secure: true,
+      auth: {
+        user: Deno.env.get("SMTP_USER"),
+        pass: Deno.env.get("SMTP_PASS"),
+      },
     });
 
     const htmlBody = `
@@ -43,16 +44,13 @@ Deno.serve(async (req) => {
       </table>
     `;
 
-    await client.send({
-      from: Deno.env.get("SMTP_USER")!,
-      to: Deno.env.get("SMTP_USER")!,
-      cc: ["roberto@hubversa.com"],
+    await transport.sendMail({
+      from: Deno.env.get("SMTP_USER"),
+      to: Deno.env.get("SMTP_USER"),
+      cc: "roberto@hubversa.com",
       subject: `[Finexis] Novo contato: ${nome}`,
-      content: htmlBody,
       html: htmlBody,
     });
-
-    await client.close();
 
     return new Response(
       JSON.stringify({ success: true }),
