@@ -141,14 +141,16 @@ const SetPassword = () => {
         return;
       }
 
-      try {
-        const { data: { user } } = await supabase.auth.getUser();
-        if (user) {
-          await supabase.from("profiles").update({ full_name: fullName.trim() }).eq("id", user.id);
+      void (async () => {
+        try {
+          const { data: { user } } = await supabase.auth.getUser();
+          if (user) {
+            await supabase.from("profiles").update({ full_name: fullName.trim() }).eq("id", user.id);
+          }
+        } catch (profileErr) {
+          console.warn("Profile update failed (non-blocking):", profileErr);
         }
-      } catch (profileErr) {
-        console.warn("Profile update failed (non-blocking):", profileErr);
-      }
+      })();
 
       toast.success("Senha definida com sucesso!");
       navigate("/dashboard", { replace: true });
