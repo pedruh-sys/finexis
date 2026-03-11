@@ -3,8 +3,18 @@ import { supabase } from "@/integrations/supabase/client";
 import DashboardLayout from "@/components/dashboard/DashboardLayout";
 import { useAuth } from "@/hooks/useAuth";
 import { toast } from "sonner";
-import { UserPlus, Loader2, Trash2, Copy, Check, Link } from "lucide-react";
+import { UserPlus, Loader2, Trash2, Copy, Check, Link as LinkIcon } from "lucide-react";
 import { Navigate } from "react-router-dom";
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+} from "@/components/ui/alert-dialog";
 
 interface UserWithRole {
   user_id: string;
@@ -30,28 +40,50 @@ const UsersPage = () => {
   const [showInviteForm, setShowInviteForm] = useState(false);
   const [generatedLink, setGeneratedLink] = useState("");
   const [copied, setCopied] = useState(false);
+  const [userToDelete, setUserToDelete] = useState<UserWithRole | null>(null);
+  const [deletingRoleId, setDeletingRoleId] = useState<string | null>(null);
 
   const fetchUsers = async () => {
-    const { data: roles } = await supabase.from("user_roles").select("id, user_id, role");
-    if (!roles) return;
+    try {
+      const { data: roles, error: rolesError } = await supabase
+        .from("user_roles")
+        .select("id, user_id, role");
 
-    const userIds = [...new Set(roles.map((r: { user_id: string }) => r.user_id))];
-    const { data: profiles } = await supabase.from("profiles").select("id, email, full_name").in("id", userIds);
+      if (rolesError) throw rolesError;
+      if (!roles || roles.length === 0) {
+        setUsers([]);
+        return;
+      }
 
-    const merged: UserWithRole[] = roles.map((r: { id: string; user_id: string; role: string }) => {
-      const profile = profiles?.find((p: { id: string }) => p.id === r.user_id);
-      return {
-        user_id: r.user_id,
-        email: profile?.email || "—",
-        full_name: profile?.full_name || null,
-        role: r.role,
-        role_id: r.id,
-      };
-    });
-    setUsers(merged);
+      const userIds = [...new Set(roles.map((r: { user_id: string }) => r.user_id))];
+      const { data: profiles, error: profilesError } = await supabase
+        .from("profiles")
+        .select("id, email, full_name")
+        .in("id", userIds);
+
+      if (profilesError) throw profilesError;
+
+      const merged: UserWithRole[] = roles.map((r: { id: string; user_id: string; role: string }) => {
+        const profile = profiles?.find((p: { id: string }) => p.id === r.user_id);
+        return {
+          user_id: r.user_id,
+          email: profile?.email || "—",
+          full_name: profile?.full_name || null,
+          role: r.role,
+          role_id: r.id,
+        };
+      });
+
+      setUsers(merged);
+    } catch (err) {
+      console.error("Erro ao buscar usuários:", err);
+      toast.error("Erro ao carregar usuários.");
+    }
   };
 
-  useEffect(() => { fetchUsers(); }, []);
+  useEffect(() => {
+    void fetchUsers();
+  }, []);
 
   if (!hasRole("admin")) {
     return <Navigate to="/dashboard" replace />;
@@ -66,6 +98,7 @@ const UsersPage = () => {
 
     setInviting(true);
     setGeneratedLink("");
+
     try {
       const { data, error } = await supabase.functions.invoke("invite-user", {
         body: { email: inviteEmail, role: inviteRole },
@@ -73,7 +106,13 @@ const UsersPage = () => {
 
       if (error) throw error;
 
-      const link = (data as { inviteLink?: string })?.inviteLink;
+      const response = data as { inviteLink?: string; error?: string } | null;
+      if (response?.error) {
+        toast.error(response.error);
+        return;
+      }
+
+      const link = response?.inviteLink;
       if (link) {
         setGeneratedLink(link);
         toast.success("Convite criado! Copie o link e envie para o usuário.");
@@ -82,9 +121,9 @@ const UsersPage = () => {
       }
 
       setInviteEmail("");
-      fetchUsers();
-    } catch (err: unknown) {
-      console.error(err);
+      await fetchUsers();
+    } catch (err) {
+      console.error("Erro ao convidar usuário:", err);
       toast.error("Erro ao criar convite.");
     } finally {
       setInviting(false);
@@ -102,18 +141,47 @@ const UsersPage = () => {
     }
   };
 
-  const handleDeleteRole = async (roleId: string, userId: string) => {
-    if (userId === currentUser?.id) {
+  const confirmDeleteRole = async () => {
+    if (!userToDelete) return;
+
+    if (!currentUser) {
+      toast.error("Aguarde o carregamento da sessão e tente novamente.");
+      return;
+    }
+
+    if (userToDelete.user_id === currentUser.id) {
       toast.error("Você não pode remover seu próprio acesso.");
+      setUserToDelete(null);
       return;
     }
-    const { error } = await supabase.from("user_roles").delete().eq("id", roleId);
-    if (error) {
+
+    if (userToDelete.role === "admin") {
+      const adminCount = users.filter((u) => u.role === "admin").length;
+      if (adminCount <= 1) {
+        toast.error("Não é possível remover o último administrador.");
+        return;
+      }
+    }
+
+    setDeletingRoleId(userToDelete.role_id);
+
+    try {
+      const { error } = await supabase.from("user_roles").delete().eq("id", userToDelete.role_id);
+
+      if (error) {
+        toast.error("Erro ao remover usuário.");
+        return;
+      }
+
+      toast.success("Usuário removido com sucesso.");
+      await fetchUsers();
+    } catch (err) {
+      console.error("Erro ao deletar perfil:", err);
       toast.error("Erro ao remover usuário.");
-      return;
+    } finally {
+      setDeletingRoleId(null);
+      setUserToDelete(null);
     }
-    toast.success("Usuário removido.");
-    fetchUsers();
   };
 
   return (
@@ -122,7 +190,10 @@ const UsersPage = () => {
         <div className="flex items-center justify-between mb-6">
           <h1 className="text-2xl font-bold text-foreground">Usuários</h1>
           <button
-            onClick={() => { setShowInviteForm(!showInviteForm); setGeneratedLink(""); }}
+            onClick={() => {
+              setShowInviteForm(!showInviteForm);
+              setGeneratedLink("");
+            }}
             className="flex items-center gap-2 px-4 py-2 rounded-lg text-sm font-medium text-primary-foreground btn-primary-gradient"
           >
             <UserPlus className="w-4 h-4" />
@@ -147,7 +218,9 @@ const UsersPage = () => {
                 className="px-4 py-2.5 bg-secondary border border-border rounded-lg text-foreground text-sm focus:outline-none focus:ring-2 focus:ring-primary/50"
               >
                 {ROLE_OPTIONS.map((r) => (
-                  <option key={r} value={r}>{ROLE_LABELS[r]}</option>
+                  <option key={r} value={r}>
+                    {ROLE_LABELS[r]}
+                  </option>
                 ))}
               </select>
               <button
@@ -163,7 +236,7 @@ const UsersPage = () => {
             {generatedLink && (
               <div className="mt-4 p-4 bg-secondary/50 border border-border rounded-lg">
                 <div className="flex items-center gap-2 mb-2">
-                  <Link className="w-4 h-4 text-primary" />
+                  <LinkIcon className="w-4 h-4 text-primary" />
                   <p className="text-sm font-medium text-foreground">Link de convite gerado:</p>
                 </div>
                 <div className="flex items-center gap-2">
@@ -211,12 +284,17 @@ const UsersPage = () => {
                     </span>
                   </td>
                   <td className="p-4">
-                    {u.user_id !== currentUser?.id && (
+                    {currentUser && u.user_id !== currentUser.id && (
                       <button
-                        onClick={() => handleDeleteRole(u.role_id, u.user_id)}
-                        className="text-muted-foreground hover:text-destructive transition-colors"
+                        onClick={() => setUserToDelete(u)}
+                        disabled={deletingRoleId === u.role_id}
+                        className="text-muted-foreground hover:text-destructive transition-colors disabled:opacity-60"
                       >
-                        <Trash2 className="w-4 h-4" />
+                        {deletingRoleId === u.role_id ? (
+                          <Loader2 className="w-4 h-4 animate-spin" />
+                        ) : (
+                          <Trash2 className="w-4 h-4" />
+                        )}
                       </button>
                     )}
                   </td>
@@ -233,6 +311,27 @@ const UsersPage = () => {
           </table>
         </div>
       </div>
+
+      <AlertDialog open={!!userToDelete} onOpenChange={(open) => !open && setUserToDelete(null)}>
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle>Deseja mesmo deletar este usuário?</AlertDialogTitle>
+            <AlertDialogDescription>
+              Esta ação removerá o acesso de <span className="font-medium text-foreground">{userToDelete?.email}</span> ao dashboard.
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel disabled={!!deletingRoleId}>Cancelar</AlertDialogCancel>
+            <AlertDialogAction
+              onClick={confirmDeleteRole}
+              disabled={!!deletingRoleId}
+              className="btn-primary-gradient text-primary-foreground"
+            >
+              {deletingRoleId ? "Removendo..." : "Sim, deletar"}
+            </AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
     </DashboardLayout>
   );
 };

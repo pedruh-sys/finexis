@@ -10,27 +10,87 @@ const SetPassword = () => {
   const [confirmPassword, setConfirmPassword] = useState("");
   const [loading, setLoading] = useState(false);
   const [sessionReady, setSessionReady] = useState(false);
+  const [initializingSession, setInitializingSession] = useState(true);
+  const [sessionError, setSessionError] = useState<string | null>(null);
   const navigate = useNavigate();
 
   useEffect(() => {
-    const { data: { subscription } } = supabase.auth.onAuthStateChange((event, session) => {
+    let mounted = true;
+
+    const initializeInviteSession = async () => {
+      try {
+        const hashParams = new URLSearchParams(window.location.hash.replace(/^#/, ""));
+        const queryParams = new URLSearchParams(window.location.search);
+
+        const accessToken = hashParams.get("access_token");
+        const refreshToken = hashParams.get("refresh_token");
+        const code = queryParams.get("code");
+
+        const hasInviteToken = Boolean(code || (accessToken && refreshToken));
+
+        if (hasInviteToken) {
+          await supabase.auth.signOut({ scope: "local" });
+        }
+
+        if (code) {
+          const { error } = await supabase.auth.exchangeCodeForSession(code);
+          if (error) throw error;
+        } else if (accessToken && refreshToken) {
+          const { error } = await supabase.auth.setSession({
+            access_token: accessToken,
+            refresh_token: refreshToken,
+          });
+          if (error) throw error;
+        }
+
+        const {
+          data: { session },
+        } = await supabase.auth.getSession();
+
+        if (!mounted) return;
+
+        if (session) {
+          setSessionReady(true);
+          setSessionError(null);
+        } else {
+          setSessionReady(false);
+          setSessionError("Sessão não encontrada. Peça um novo link de convite.");
+        }
+      } catch (err) {
+        console.error("Erro ao validar sessão do convite:", err);
+        if (mounted) {
+          setSessionReady(false);
+          setSessionError("Link inválido ou expirado. Peça um novo convite.");
+        }
+      } finally {
+        if (mounted) setInitializingSession(false);
+      }
+    };
+
+    const {
+      data: { subscription },
+    } = supabase.auth.onAuthStateChange((event, session) => {
+      if (!mounted) return;
       if ((event === "PASSWORD_RECOVERY" || event === "SIGNED_IN") && session) {
         setSessionReady(true);
+        setSessionError(null);
+        setInitializingSession(false);
       }
     });
 
-    // Also check if there's already a session
-    supabase.auth.getSession().then(({ data: { session } }) => {
-      if (session) setSessionReady(true);
-    });
+    void initializeInviteSession();
 
-    return () => subscription.unsubscribe();
+    return () => {
+      mounted = false;
+      subscription.unsubscribe();
+    };
   }, []);
 
   const handleSetPassword = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!sessionReady) {
-      toast.error("Sessão não encontrada. Clique novamente no link do e-mail.");
+
+    if (!sessionReady || sessionError) {
+      toast.error("Sessão não encontrada. Clique novamente no link do convite.");
       return;
     }
     if (!fullName.trim()) {
@@ -47,6 +107,7 @@ const SetPassword = () => {
     }
 
     setLoading(true);
+
     try {
       const { error } = await supabase.auth.updateUser({
         password,
@@ -54,15 +115,20 @@ const SetPassword = () => {
       });
 
       if (error) {
-        console.error("Set password error:", error);
-        toast.error("Erro ao definir senha. Tente novamente ou peça um novo convite.");
-        setLoading(false);
+        const isSamePassword = error.message?.toLowerCase().includes("different from the old password");
+        toast.error(
+          isSamePassword
+            ? "A nova senha deve ser diferente da senha anterior."
+            : "Erro ao definir senha. Tente novamente ou peça um novo convite."
+        );
         return;
       }
 
-      // Update profiles table (best effort)
       try {
-        const { data: { user } } = await supabase.auth.getUser();
+        const {
+          data: { user },
+        } = await supabase.auth.getUser();
+
         if (user) {
           await supabase.from("profiles").update({ full_name: fullName.trim() }).eq("id", user.id);
         }
@@ -71,7 +137,7 @@ const SetPassword = () => {
       }
 
       toast.success("Senha definida com sucesso!");
-      navigate("/dashboard");
+      navigate("/dashboard", { replace: true });
     } catch (err) {
       console.error("Unexpected error:", err);
       toast.error("Erro inesperado. Tente novamente.");
@@ -90,10 +156,28 @@ const SetPassword = () => {
         </div>
 
         <div className="glass-card rounded-xl p-8">
-          {!sessionReady ? (
+          {initializingSession ? (
             <div className="text-center py-4">
               <Loader2 className="w-6 h-6 animate-spin text-primary mx-auto mb-3" />
               <p className="text-sm text-muted-foreground">Verificando seu convite...</p>
+            </div>
+          ) : sessionError ? (
+            <div className="text-center py-2 space-y-3">
+              <p className="text-sm text-destructive">{sessionError}</p>
+              <div className="flex flex-col gap-2">
+                <button
+                  onClick={() => window.location.reload()}
+                  className="w-full py-2.5 rounded-lg font-medium text-primary-foreground btn-primary-gradient"
+                >
+                  Tentar novamente
+                </button>
+                <button
+                  onClick={() => navigate("/login")}
+                  className="w-full py-2.5 rounded-lg font-medium border border-border text-foreground hover:bg-secondary transition-colors"
+                >
+                  Ir para login
+                </button>
+              </div>
             </div>
           ) : (
             <form onSubmit={handleSetPassword} className="space-y-5">
