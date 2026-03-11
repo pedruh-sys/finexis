@@ -74,9 +74,10 @@ const UsersPage = () => {
       setInviteEmail("");
       setShowInviteForm(false);
       fetchUsers();
-    } catch (err: any) {
+    } catch (err: unknown) {
       console.error(err);
-      toast.error("Erro ao enviar convite.");
+      const message = err instanceof Error ? err.message : "Erro ao enviar convite.";
+      toast.error(message.includes("FunctionsHttpError") ? "Erro ao enviar convite." : message);
     } finally {
       setInviting(false);
     }
