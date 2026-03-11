@@ -25,17 +25,19 @@ const SetPassword = () => {
 
         const token = queryParams.get("token");
         const type = queryParams.get("type");
-        const email = queryParams.get("email");
+        const emailFromLink = (queryParams.get("email") || "").trim().toLowerCase();
         const accessToken = hashParams.get("access_token");
         const refreshToken = hashParams.get("refresh_token");
         const code = queryParams.get("code");
+
+        setInviteEmail(emailFromLink);
 
         // Clear any existing session to avoid conflicts
         if (token || code || accessToken) {
           await supabase.auth.signOut({ scope: "local" });
         }
 
-        if (token && type === "recovery" && email) {
+        if (token && type === "recovery") {
           // Custom token flow: verify OTP directly on client (avoids /verify redirect issues)
           const { error } = await supabase.auth.verifyOtp({
             token_hash: token,
@@ -60,6 +62,7 @@ const SetPassword = () => {
         if (session) {
           setSessionReady(true);
           setSessionError(null);
+          setInviteEmail((session.user.email || "").trim().toLowerCase() || emailFromLink);
         } else {
           setSessionReady(false);
           setSessionError("Sessão não encontrada. Peça um novo link de convite.");
