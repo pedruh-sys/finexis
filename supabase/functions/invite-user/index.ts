@@ -107,13 +107,10 @@ Deno.serve(async (req) => {
       console.error("Role assign error:", roleError);
     }
 
-    // Generate recovery link (used as invite link)
+    // Generate recovery link
     const { data: linkData, error: linkError } = await supabaseAdmin.auth.admin.generateLink({
       type: "recovery",
       email,
-      options: {
-        redirectTo: "https://finexis.lovable.app/set-password",
-      },
     });
 
     if (linkError) {
@@ -124,7 +121,21 @@ Deno.serve(async (req) => {
       });
     }
 
-    const inviteLink = linkData?.properties?.action_link || "";
+    // Extract the token_hash from the action_link and build a custom invite URL
+    // This avoids the Supabase /verify redirect that can consume the one-time token via browser prefetch
+    const actionLink = linkData?.properties?.action_link || "";
+    let tokenHash = "";
+    try {
+      const url = new URL(actionLink);
+      tokenHash = url.searchParams.get("token") || "";
+    } catch {
+      console.error("Failed to parse action_link:", actionLink);
+    }
+
+    const siteUrl = "https://finexis.lovable.app";
+    const inviteLink = tokenHash
+      ? `${siteUrl}/set-password?token=${encodeURIComponent(tokenHash)}&type=recovery&email=${encodeURIComponent(email)}`
+      : actionLink;
 
     return new Response(
       JSON.stringify({ success: true, inviteLink }),
