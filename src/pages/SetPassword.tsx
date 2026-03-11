@@ -234,7 +234,7 @@ const SetPassword = () => {
           ) : (
             <form onSubmit={handleSetPassword} className="space-y-5">
               <div>
-                <label className="text-sm font-medium text-foreground mb-1.5 block">E-mail de acesso</label>
+                <label htmlFor="invite-email" className="text-sm font-medium text-foreground mb-1.5 block">E-mail de acesso</label>
                 <div className="w-full px-4 py-2.5 bg-secondary border border-border rounded-lg text-foreground text-sm">
                   {inviteEmail || "E-mail do convite"}
                 </div>
@@ -242,11 +242,14 @@ const SetPassword = () => {
               </div>
 
               <div>
-                <label className="text-sm font-medium text-foreground mb-1.5 block">Nome Completo</label>
+                <label htmlFor="full-name" className="text-sm font-medium text-foreground mb-1.5 block">Nome Completo</label>
                 <div className="relative">
                   <User className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
                   <input
+                    id="full-name"
+                    name="full_name"
                     type="text"
+                    autoComplete="name"
                     value={fullName}
                     onChange={(e) => setFullName(e.target.value)}
                     placeholder="Seu nome completo"
@@ -255,11 +258,14 @@ const SetPassword = () => {
                 </div>
               </div>
               <div>
-                <label className="text-sm font-medium text-foreground mb-1.5 block">Nova Senha</label>
+                <label htmlFor="new-password" className="text-sm font-medium text-foreground mb-1.5 block">Nova Senha</label>
                 <div className="relative">
                   <Lock className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
                   <input
+                    id="new-password"
+                    name="new_password"
                     type="password"
+                    autoComplete="new-password"
                     value={password}
                     onChange={(e) => setPassword(e.target.value)}
                     placeholder="Mínimo 6 caracteres"
@@ -269,11 +275,14 @@ const SetPassword = () => {
               </div>
 
               <div>
-                <label className="text-sm font-medium text-foreground mb-1.5 block">Confirmar Senha</label>
+                <label htmlFor="confirm-password" className="text-sm font-medium text-foreground mb-1.5 block">Confirmar Senha</label>
                 <div className="relative">
                   <Lock className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
                   <input
+                    id="confirm-password"
+                    name="confirm_password"
                     type="password"
+                    autoComplete="new-password"
                     value={confirmPassword}
                     onChange={(e) => setConfirmPassword(e.target.value)}
                     placeholder="Repita a senha"
