@@ -29,10 +29,6 @@ const UsersPage = () => {
   const [inviting, setInviting] = useState(false);
   const [showInviteForm, setShowInviteForm] = useState(false);
 
-  if (!hasRole("admin")) {
-    return <Navigate to="/dashboard" replace />;
-  }
-
   const fetchUsers = async () => {
     const { data: roles } = await supabase.from("user_roles").select("id, user_id, role");
     if (!roles) return;
@@ -54,6 +50,10 @@ const UsersPage = () => {
   };
 
   useEffect(() => { fetchUsers(); }, []);
+
+  if (!hasRole("admin")) {
+    return <Navigate to="/dashboard" replace />;
+  }
 
   const handleInvite = async (e: React.FormEvent) => {
     e.preventDefault();
