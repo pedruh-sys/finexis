@@ -12,6 +12,7 @@ const SetPassword = () => {
   const [sessionReady, setSessionReady] = useState(false);
   const [initializingSession, setInitializingSession] = useState(true);
   const [sessionError, setSessionError] = useState<string | null>(null);
+  const [inviteEmail, setInviteEmail] = useState("");
   const navigate = useNavigate();
 
   useEffect(() => {
