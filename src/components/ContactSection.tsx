@@ -1,13 +1,37 @@
 import { motion } from "framer-motion";
 import { useState } from "react";
-import { MessageCircle, Send } from "lucide-react";
+import { MessageCircle, Send, Loader2 } from "lucide-react";
+import { toast } from "sonner";
+import { supabase } from "@/integrations/supabase/client";
 
 const ContactSection = () => {
   const [form, setForm] = useState({ nome: "", empresa: "", email: "", cargo: "", telefone: "", mensagem: "" });
+  const [loading, setLoading] = useState(false);
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    // placeholder
+
+    if (!form.nome || !form.email) {
+      toast.error("Por favor, preencha seu nome e e-mail.");
+      return;
+    }
+
+    setLoading(true);
+    try {
+      const { data, error } = await supabase.functions.invoke("send-contact-email", {
+        body: form,
+      });
+
+      if (error) throw error;
+
+      toast.success("Mensagem enviada com sucesso! Entraremos em contato em breve.");
+      setForm({ nome: "", empresa: "", email: "", cargo: "", telefone: "", mensagem: "" });
+    } catch (err) {
+      console.error("Erro ao enviar:", err);
+      toast.error("Erro ao enviar mensagem. Tente novamente.");
+    } finally {
+      setLoading(false);
+    }
   };
 
   const inputClass =
@@ -96,10 +120,20 @@ const ContactSection = () => {
                 />
                 <button
                   type="submit"
-                  className="w-full py-3.5 rounded-full font-semibold text-white mt-2 bg-gradient-to-r from-[hsl(350,80%,50%)] via-[hsl(300,70%,45%)] to-[hsl(240,80%,55%)] hover:opacity-90 transition-opacity flex items-center justify-center gap-2"
+                  disabled={loading}
+                  className="w-full py-3.5 rounded-full font-semibold text-white mt-2 bg-gradient-to-r from-[hsl(350,80%,50%)] via-[hsl(300,70%,45%)] to-[hsl(240,80%,55%)] hover:opacity-90 transition-opacity flex items-center justify-center gap-2 disabled:opacity-60 disabled:cursor-not-allowed"
                 >
-                  <Send className="w-4 h-4" />
-                  Solicitar Contato
+                  {loading ? (
+                    <>
+                      <Loader2 className="w-4 h-4 animate-spin" />
+                      Enviando...
+                    </>
+                  ) : (
+                    <>
+                      <Send className="w-4 h-4" />
+                      Solicitar Contato
+                    </>
+                  )}
                 </button>
               </form>
             </div>
