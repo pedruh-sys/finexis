@@ -26,14 +26,26 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
   const [loading, setLoading] = useState(true);
 
   const fetchRoles = async (userId: string) => {
-    const { data } = await supabase
-      .from("user_roles")
-      .select("role")
-      .eq("user_id", userId);
-    setRoles((data || []).map((r: any) => r.role as UserRole));
+    try {
+      const { data, error } = await supabase
+        .from("user_roles")
+        .select("role")
+        .eq("user_id", userId);
+      if (error) {
+        console.error("Error fetching roles:", error);
+        setRoles([]);
+        return;
+      }
+      setRoles((data || []).map((r: any) => r.role as UserRole));
+    } catch (err) {
+      console.error("Exception fetching roles:", err);
+      setRoles([]);
+    }
   };
 
   useEffect(() => {
+    let initialSessionHandled = false;
+
     const { data: { subscription } } = supabase.auth.onAuthStateChange(async (_event, session) => {
       const u = session?.user ?? null;
       setUser(u);
@@ -42,19 +54,28 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
       } else {
         setRoles([]);
       }
+      initialSessionHandled = true;
       setLoading(false);
     });
 
-    supabase.auth.getSession().then(async ({ data: { session } }) => {
-      const u = session?.user ?? null;
-      setUser(u);
-      if (u) {
-        await fetchRoles(u.id);
+    // Fallback: if onAuthStateChange doesn't fire quickly, handle it
+    const timeout = setTimeout(() => {
+      if (!initialSessionHandled) {
+        supabase.auth.getSession().then(async ({ data: { session } }) => {
+          const u = session?.user ?? null;
+          setUser(u);
+          if (u) {
+            await fetchRoles(u.id);
+          }
+          setLoading(false);
+        }).catch(() => setLoading(false));
       }
-      setLoading(false);
-    });
+    }, 1000);
 
-    return () => subscription.unsubscribe();
+    return () => {
+      subscription.unsubscribe();
+      clearTimeout(timeout);
+    };
   }, []);
 
   const hasRole = (role: UserRole) => roles.includes(role);
