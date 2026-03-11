@@ -5,6 +5,7 @@ import { toast } from "sonner";
 import { Loader2, Lock } from "lucide-react";
 
 const SetPassword = () => {
+  const [fullName, setFullName] = useState("");
   const [password, setPassword] = useState("");
   const [confirmPassword, setConfirmPassword] = useState("");
   const [loading, setLoading] = useState(false);
