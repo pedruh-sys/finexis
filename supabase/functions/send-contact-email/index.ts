@@ -16,7 +16,7 @@ const BRAND = {
   white: "#FFFFFF",
   border: "#E0E0E0",
   logo: "https://finexis.lovable.app/logo-finexis.png",
-  site: "https://finexis.lovable.app",
+  site: "https://www.finexis.com.br",
 };
 
 function internalLeadEmail(data: Record<string, string>) {
