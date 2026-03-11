@@ -3,7 +3,7 @@ import { supabase } from "@/integrations/supabase/client";
 import DashboardLayout from "@/components/dashboard/DashboardLayout";
 import { useAuth } from "@/hooks/useAuth";
 import { toast } from "sonner";
-import { UserPlus, Loader2, Trash2 } from "lucide-react";
+import { UserPlus, Loader2, Trash2, Copy, Check, Link } from "lucide-react";
 import { Navigate } from "react-router-dom";
 
 interface UserWithRole {
@@ -28,16 +28,18 @@ const UsersPage = () => {
   const [inviteRole, setInviteRole] = useState("viewer");
   const [inviting, setInviting] = useState(false);
   const [showInviteForm, setShowInviteForm] = useState(false);
+  const [generatedLink, setGeneratedLink] = useState("");
+  const [copied, setCopied] = useState(false);
 
   const fetchUsers = async () => {
     const { data: roles } = await supabase.from("user_roles").select("id, user_id, role");
     if (!roles) return;
 
-    const userIds = [...new Set(roles.map((r: any) => r.user_id))];
+    const userIds = [...new Set(roles.map((r: { user_id: string }) => r.user_id))];
     const { data: profiles } = await supabase.from("profiles").select("id, email, full_name").in("id", userIds);
 
-    const merged: UserWithRole[] = roles.map((r: any) => {
-      const profile = profiles?.find((p: any) => p.id === r.user_id);
+    const merged: UserWithRole[] = roles.map((r: { id: string; user_id: string; role: string }) => {
+      const profile = profiles?.find((p: { id: string }) => p.id === r.user_id);
       return {
         user_id: r.user_id,
         email: profile?.email || "—",
@@ -63,6 +65,7 @@ const UsersPage = () => {
     }
 
     setInviting(true);
+    setGeneratedLink("");
     try {
       const { data, error } = await supabase.functions.invoke("invite-user", {
         body: { email: inviteEmail, role: inviteRole },
@@ -70,16 +73,32 @@ const UsersPage = () => {
 
       if (error) throw error;
 
-      toast.success("Convite enviado com sucesso!");
+      const link = (data as { inviteLink?: string })?.inviteLink;
+      if (link) {
+        setGeneratedLink(link);
+        toast.success("Convite criado! Copie o link e envie para o usuário.");
+      } else {
+        toast.success("Usuário criado com sucesso.");
+      }
+
       setInviteEmail("");
-      setShowInviteForm(false);
       fetchUsers();
     } catch (err: unknown) {
       console.error(err);
-      const message = err instanceof Error ? err.message : "Erro ao enviar convite.";
-      toast.error(message.includes("FunctionsHttpError") ? "Erro ao enviar convite." : message);
+      toast.error("Erro ao criar convite.");
     } finally {
       setInviting(false);
+    }
+  };
+
+  const handleCopyLink = async () => {
+    try {
+      await navigator.clipboard.writeText(generatedLink);
+      setCopied(true);
+      toast.success("Link copiado!");
+      setTimeout(() => setCopied(false), 2000);
+    } catch {
+      toast.error("Erro ao copiar. Selecione e copie manualmente.");
     }
   };
 
@@ -103,7 +122,7 @@ const UsersPage = () => {
         <div className="flex items-center justify-between mb-6">
           <h1 className="text-2xl font-bold text-foreground">Usuários</h1>
           <button
-            onClick={() => setShowInviteForm(!showInviteForm)}
+            onClick={() => { setShowInviteForm(!showInviteForm); setGeneratedLink(""); }}
             className="flex items-center gap-2 px-4 py-2 rounded-lg text-sm font-medium text-primary-foreground btn-primary-gradient"
           >
             <UserPlus className="w-4 h-4" />
@@ -137,9 +156,37 @@ const UsersPage = () => {
                 className="px-6 py-2.5 rounded-lg text-sm font-medium text-primary-foreground btn-primary-gradient disabled:opacity-60 flex items-center gap-2"
               >
                 {inviting && <Loader2 className="w-4 h-4 animate-spin" />}
-                Enviar Convite
+                Gerar Link de Convite
               </button>
             </form>
+
+            {generatedLink && (
+              <div className="mt-4 p-4 bg-secondary/50 border border-border rounded-lg">
+                <div className="flex items-center gap-2 mb-2">
+                  <Link className="w-4 h-4 text-primary" />
+                  <p className="text-sm font-medium text-foreground">Link de convite gerado:</p>
+                </div>
+                <div className="flex items-center gap-2">
+                  <input
+                    type="text"
+                    value={generatedLink}
+                    readOnly
+                    className="flex-1 px-3 py-2 bg-background border border-border rounded-lg text-foreground text-xs font-mono select-all focus:outline-none"
+                    onClick={(e) => (e.target as HTMLInputElement).select()}
+                  />
+                  <button
+                    onClick={handleCopyLink}
+                    className="flex items-center gap-1.5 px-4 py-2 rounded-lg text-sm font-medium text-primary-foreground btn-primary-gradient shrink-0"
+                  >
+                    {copied ? <Check className="w-4 h-4" /> : <Copy className="w-4 h-4" />}
+                    {copied ? "Copiado!" : "Copiar"}
+                  </button>
+                </div>
+                <p className="text-xs text-muted-foreground mt-2">
+                  Envie este link para o usuário. Ele poderá definir o nome e a senha de acesso.
+                </p>
+              </div>
+            )}
           </div>
         )}
 
