@@ -85,6 +85,10 @@ const SetPassword = () => {
     const { data: { subscription } } = supabase.auth.onAuthStateChange((event, session) => {
       if (!mounted) return;
       if ((event === "PASSWORD_RECOVERY" || event === "SIGNED_IN") && session) {
+        const emailFromLink = (new URLSearchParams(window.location.search).get("email") || "")
+          .trim()
+          .toLowerCase();
+        setInviteEmail((session.user.email || "").trim().toLowerCase() || emailFromLink);
         setSessionReady(true);
         setSessionError(null);
         setInitializingSession(false);
