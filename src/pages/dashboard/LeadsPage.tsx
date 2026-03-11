@@ -3,9 +3,19 @@ import { supabase } from "@/integrations/supabase/client";
 import DashboardLayout from "@/components/dashboard/DashboardLayout";
 import { useAuth } from "@/hooks/useAuth";
 import { toast } from "sonner";
-import { Eye, X } from "lucide-react";
+import { Eye, X, Trash2 } from "lucide-react";
 import { format } from "date-fns";
 import { ptBR } from "date-fns/locale";
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+} from "@/components/ui/alert-dialog";
 
 interface Lead {
   id: string;
@@ -39,6 +49,8 @@ const LeadsPage = () => {
   const { hasRole } = useAuth();
   const [leads, setLeads] = useState<Lead[]>([]);
   const [selectedLead, setSelectedLead] = useState<Lead | null>(null);
+  const [leadToDelete, setLeadToDelete] = useState<Lead | null>(null);
+  const [deleting, setDeleting] = useState(false);
   const canEdit = hasRole("admin") || hasRole("manager");
 
   const fetchLeads = async () => {
@@ -60,6 +72,24 @@ const LeadsPage = () => {
     toast.success("Status atualizado!");
     fetchLeads();
     if (selectedLead?.id === id) setSelectedLead({ ...selectedLead, status });
+  };
+
+  const deleteLead = async () => {
+    if (!leadToDelete) return;
+    setDeleting(true);
+    try {
+      const { error } = await supabase.from("leads").delete().eq("id", leadToDelete.id);
+      if (error) {
+        toast.error("Erro ao deletar lead.");
+        return;
+      }
+      toast.success("Lead deletado com sucesso!");
+      if (selectedLead?.id === leadToDelete.id) setSelectedLead(null);
+      fetchLeads();
+    } finally {
+      setDeleting(false);
+      setLeadToDelete(null);
+    }
   };
 
   return (
@@ -109,12 +139,24 @@ const LeadsPage = () => {
                       )}
                     </td>
                     <td className="p-4">
-                      <button
-                        onClick={() => setSelectedLead(lead)}
-                        className="text-muted-foreground hover:text-primary transition-colors"
-                      >
-                        <Eye className="w-4 h-4" />
-                      </button>
+                      <div className="flex items-center gap-2">
+                        <button
+                          onClick={() => setSelectedLead(lead)}
+                          className="text-muted-foreground hover:text-primary transition-colors"
+                          title="Ver detalhes"
+                        >
+                          <Eye className="w-4 h-4" />
+                        </button>
+                        {canEdit && (
+                          <button
+                            onClick={() => setLeadToDelete(lead)}
+                            className="text-muted-foreground hover:text-destructive transition-colors"
+                            title="Deletar lead"
+                          >
+                            <Trash2 className="w-4 h-4" />
+                          </button>
+                        )}
+                      </div>
                     </td>
                   </tr>
                 ))}
@@ -155,6 +197,28 @@ const LeadsPage = () => {
             </div>
           </div>
         )}
+
+        {/* Delete Confirmation Dialog */}
+        <AlertDialog open={!!leadToDelete} onOpenChange={(open) => !open && setLeadToDelete(null)}>
+          <AlertDialogContent>
+            <AlertDialogHeader>
+              <AlertDialogTitle>Tem certeza que deseja deletar?</AlertDialogTitle>
+              <AlertDialogDescription>
+                O lead <strong>{leadToDelete?.name}</strong> ({leadToDelete?.email}) será removido permanentemente. Esta ação não pode ser desfeita.
+              </AlertDialogDescription>
+            </AlertDialogHeader>
+            <AlertDialogFooter>
+              <AlertDialogCancel disabled={deleting}>Cancelar</AlertDialogCancel>
+              <AlertDialogAction
+                onClick={deleteLead}
+                disabled={deleting}
+                className="bg-destructive text-destructive-foreground hover:bg-destructive/90"
+              >
+                {deleting ? "Deletando..." : "Deletar"}
+              </AlertDialogAction>
+            </AlertDialogFooter>
+          </AlertDialogContent>
+        </AlertDialog>
       </div>
     </DashboardLayout>
   );
