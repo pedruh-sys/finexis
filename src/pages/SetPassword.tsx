@@ -128,16 +128,24 @@ const SetPassword = () => {
     setLoading(true);
 
     try {
-      const { error } = await supabase.auth.updateUser({
+      const updateUserPromise = supabase.auth.updateUser({
         password,
         data: { full_name: fullName.trim() },
       });
 
+      const timeoutPromise = new Promise<never>((_, reject) => {
+        window.setTimeout(() => reject(new Error("auth_update_timeout")), AUTH_UPDATE_TIMEOUT_MS);
+      });
+
+      const { error } = await Promise.race([updateUserPromise, timeoutPromise]);
+
       if (error) {
-        const isSamePassword = error.message?.toLowerCase().includes("different from the old password");
+        const normalizedMessage = error.message?.toLowerCase() ?? "";
+        const isSamePassword = normalizedMessage.includes("different from the old password");
+
         toast.error(
           isSamePassword
-            ? "A nova senha deve ser diferente da senha anterior."
+            ? "Essa senha já foi definida. Use outra senha ou faça login com a atual."
             : "Erro ao definir senha. Tente novamente ou peça um novo convite."
         );
         return;
@@ -145,7 +153,9 @@ const SetPassword = () => {
 
       void (async () => {
         try {
-          const { data: { user } } = await supabase.auth.getUser();
+          const {
+            data: { user },
+          } = await supabase.auth.getUser();
           if (user) {
             await supabase.from("profiles").update({ full_name: fullName.trim() }).eq("id", user.id);
           }
@@ -156,7 +166,31 @@ const SetPassword = () => {
 
       toast.success("Senha definida com sucesso!");
       navigate("/dashboard", { replace: true });
-    } catch (err) {
+    } catch (err: any) {
+      if (err?.message === "auth_update_timeout") {
+        const normalizedInviteEmail = inviteEmail.trim().toLowerCase();
+
+        if (normalizedInviteEmail) {
+          try {
+            const { error: signInError } = await supabase.auth.signInWithPassword({
+              email: normalizedInviteEmail,
+              password,
+            });
+
+            if (!signInError) {
+              toast.success("Senha já salva. Redirecionando...");
+              navigate("/dashboard", { replace: true });
+              return;
+            }
+          } catch {
+            // no-op: fallback toast below
+          }
+        }
+
+        toast.error("A resposta demorou. Se a senha já foi salva, tente entrar no login.");
+        return;
+      }
+
       console.error("Unexpected error:", err);
       toast.error("Erro inesperado. Tente novamente.");
     } finally {
