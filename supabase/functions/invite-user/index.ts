@@ -156,8 +156,13 @@ Deno.serve(async (req) => {
     if (createError) {
       // If user already exists, look up their ID and just assign the role
       if (createError.message?.includes("already been registered")) {
-        const { data: existingUsers } = await supabaseAdmin.auth.admin.listUsers();
-        const existing = existingUsers?.users?.find((u: any) => u.email === email);
+        const { data: existingUsers } = await supabaseAdmin.auth.admin.listUsers({
+          page: 1,
+          perPage: 1000,
+        });
+        const existing = existingUsers?.users?.find(
+          (u: { email?: string }) => u.email?.toLowerCase() === String(email).toLowerCase()
+        );
         if (!existing) {
           return new Response(JSON.stringify({ error: "Usuário existe mas não foi possível localizá-lo." }), {
             status: 400,

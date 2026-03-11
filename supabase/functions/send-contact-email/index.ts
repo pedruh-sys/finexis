@@ -1,11 +1,21 @@
 import nodemailer from "npm:nodemailer@6.9.10";
 import { createClient } from "npm:@supabase/supabase-js@2.49.1";
+import { z } from "npm:zod@3.25.76";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
   "Access-Control-Allow-Headers":
     "authorization, x-client-info, apikey, content-type, x-supabase-client-platform, x-supabase-client-platform-version, x-supabase-client-runtime, x-supabase-client-runtime-version",
 };
+
+const leadSchema = z.object({
+  nome: z.string().trim().min(3).max(100),
+  empresa: z.string().trim().max(100).optional().or(z.literal("")),
+  email: z.string().trim().email().max(255),
+  cargo: z.string().trim().max(100).optional().or(z.literal("")),
+  telefone: z.string().trim().max(30).optional().or(z.literal("")),
+  mensagem: z.string().trim().max(2000).optional().or(z.literal("")),
+});
 
 const BRAND = {
   primary: "#D32F2F",
@@ -153,20 +163,41 @@ Deno.serve(async (req) => {
   }
 
   try {
-    const { nome, empresa, email, cargo, telefone, mensagem } = await req.json();
+    const parsed = leadSchema.safeParse(await req.json());
 
-    if (!nome || !email) {
+    if (!parsed.success) {
       return new Response(
-        JSON.stringify({ error: "Nome e e-mail são obrigatórios." }),
+        JSON.stringify({ error: "Dados inválidos no formulário." }),
         { status: 400, headers: { ...corsHeaders, "Content-Type": "application/json" } }
       );
     }
+
+    const { nome, empresa, email, cargo, telefone, mensagem } = parsed.data;
 
     // Save lead to database
     const supabaseAdmin = createClient(
       Deno.env.get("SUPABASE_URL")!,
       Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!
     );
+
+    // If email already exists, return friendly message instead of generic error
+    const { data: existingLead } = await supabaseAdmin
+      .from("leads")
+      .select("id")
+      .eq("email", email)
+      .limit(1)
+      .maybeSingle();
+
+    if (existingLead) {
+      return new Response(
+        JSON.stringify({
+          success: true,
+          duplicate: true,
+          message: "Seu e-mail já foi registrado e em breve entraremos em contato.",
+        }),
+        { headers: { ...corsHeaders, "Content-Type": "application/json" } }
+      );
+    }
 
     const { error: dbError } = await supabaseAdmin.from("leads").insert({
       name: nome,
@@ -180,6 +211,10 @@ Deno.serve(async (req) => {
 
     if (dbError) {
       console.error("DB insert error:", dbError);
+      return new Response(
+        JSON.stringify({ error: "Erro ao registrar lead. Tente novamente." }),
+        { status: 500, headers: { ...corsHeaders, "Content-Type": "application/json" } }
+      );
     }
 
     // Send emails
@@ -200,7 +235,7 @@ Deno.serve(async (req) => {
       to: smtpUser,
       cc: "roberto@hubversa.com",
       subject: `[Finexis] Novo contato recebido: ${nome}`,
-      html: internalLeadEmail({ nome, empresa, email, cargo, telefone, mensagem }),
+      html: internalLeadEmail({ nome, empresa: empresa || "", email, cargo: cargo || "", telefone: telefone || "", mensagem: mensagem || "" }),
     });
 
     await transport.sendMail({
@@ -222,3 +257,4 @@ Deno.serve(async (req) => {
     );
   }
 });
+

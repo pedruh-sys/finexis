@@ -28,7 +28,7 @@ const ContactSection = () => {
     const result = contactSchema.safeParse(form);
     if (!result.success) {
       const fieldErrors: FormErrors = {};
-      result.error.errors.forEach((err) => {
+      result.error.issues.forEach((err) => {
         const field = err.path[0] as keyof FormErrors;
         if (!fieldErrors[field]) fieldErrors[field] = err.message;
       });
@@ -45,11 +45,17 @@ const ContactSection = () => {
 
       if (error) throw error;
 
+      if ((data as { duplicate?: boolean; message?: string } | null)?.duplicate) {
+        toast.info((data as { message?: string }).message || "Seu e-mail já foi registrado e em breve entraremos em contato.");
+        return;
+      }
+
       toast.success("Mensagem enviada com sucesso! Entraremos em contato em breve.");
       setForm({ nome: "", empresa: "", email: "", cargo: "", telefone: "", mensagem: "" });
     } catch (err) {
       console.error("Erro ao enviar:", err);
-      toast.error("Erro ao enviar mensagem. Tente novamente.");
+      const message = err instanceof Error ? err.message : "Erro ao enviar mensagem. Tente novamente.";
+      toast.error(message.includes("FunctionsHttpError") ? "Erro ao enviar mensagem. Tente novamente." : message);
     } finally {
       setLoading(false);
     }
