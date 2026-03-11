@@ -1,0 +1,192 @@
+import { useEffect, useState } from "react";
+import { supabase } from "@/integrations/supabase/client";
+import DashboardLayout from "@/components/dashboard/DashboardLayout";
+import { useAuth } from "@/hooks/useAuth";
+import { toast } from "sonner";
+import { UserPlus, Loader2, Trash2 } from "lucide-react";
+import { Navigate } from "react-router-dom";
+
+interface UserWithRole {
+  user_id: string;
+  email: string;
+  full_name: string | null;
+  role: string;
+  role_id: string;
+}
+
+const ROLE_OPTIONS = ["admin", "manager", "viewer"];
+const ROLE_LABELS: Record<string, string> = {
+  admin: "Administrador",
+  manager: "Gerente",
+  viewer: "Visualizador",
+};
+
+const UsersPage = () => {
+  const { hasRole, user: currentUser } = useAuth();
+  const [users, setUsers] = useState<UserWithRole[]>([]);
+  const [inviteEmail, setInviteEmail] = useState("");
+  const [inviteRole, setInviteRole] = useState("viewer");
+  const [inviting, setInviting] = useState(false);
+  const [showInviteForm, setShowInviteForm] = useState(false);
+
+  if (!hasRole("admin")) {
+    return <Navigate to="/dashboard" replace />;
+  }
+
+  const fetchUsers = async () => {
+    const { data: roles } = await supabase.from("user_roles").select("id, user_id, role");
+    if (!roles) return;
+
+    const userIds = [...new Set(roles.map((r: any) => r.user_id))];
+    const { data: profiles } = await supabase.from("profiles").select("id, email, full_name").in("id", userIds);
+
+    const merged: UserWithRole[] = roles.map((r: any) => {
+      const profile = profiles?.find((p: any) => p.id === r.user_id);
+      return {
+        user_id: r.user_id,
+        email: profile?.email || "—",
+        full_name: profile?.full_name || null,
+        role: r.role,
+        role_id: r.id,
+      };
+    });
+    setUsers(merged);
+  };
+
+  useEffect(() => { fetchUsers(); }, []);
+
+  const handleInvite = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!inviteEmail) {
+      toast.error("Informe o e-mail do usuário.");
+      return;
+    }
+
+    setInviting(true);
+    try {
+      const { data, error } = await supabase.functions.invoke("invite-user", {
+        body: { email: inviteEmail, role: inviteRole },
+      });
+
+      if (error) throw error;
+
+      toast.success("Convite enviado com sucesso!");
+      setInviteEmail("");
+      setShowInviteForm(false);
+      fetchUsers();
+    } catch (err: any) {
+      console.error(err);
+      toast.error("Erro ao enviar convite.");
+    } finally {
+      setInviting(false);
+    }
+  };
+
+  const handleDeleteRole = async (roleId: string, userId: string) => {
+    if (userId === currentUser?.id) {
+      toast.error("Você não pode remover seu próprio acesso.");
+      return;
+    }
+    const { error } = await supabase.from("user_roles").delete().eq("id", roleId);
+    if (error) {
+      toast.error("Erro ao remover usuário.");
+      return;
+    }
+    toast.success("Usuário removido.");
+    fetchUsers();
+  };
+
+  return (
+    <DashboardLayout>
+      <div>
+        <div className="flex items-center justify-between mb-6">
+          <h1 className="text-2xl font-bold text-foreground">Usuários</h1>
+          <button
+            onClick={() => setShowInviteForm(!showInviteForm)}
+            className="flex items-center gap-2 px-4 py-2 rounded-lg text-sm font-medium text-primary-foreground btn-primary-gradient"
+          >
+            <UserPlus className="w-4 h-4" />
+            Convidar Usuário
+          </button>
+        </div>
+
+        {showInviteForm && (
+          <div className="glass-card rounded-xl p-6 mb-6">
+            <h2 className="text-lg font-semibold text-foreground mb-4">Convidar Novo Usuário</h2>
+            <form onSubmit={handleInvite} className="flex flex-col sm:flex-row gap-3">
+              <input
+                type="email"
+                value={inviteEmail}
+                onChange={(e) => setInviteEmail(e.target.value)}
+                placeholder="email@exemplo.com"
+                className="flex-1 px-4 py-2.5 bg-secondary border border-border rounded-lg text-foreground text-sm placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-primary/50"
+              />
+              <select
+                value={inviteRole}
+                onChange={(e) => setInviteRole(e.target.value)}
+                className="px-4 py-2.5 bg-secondary border border-border rounded-lg text-foreground text-sm focus:outline-none focus:ring-2 focus:ring-primary/50"
+              >
+                {ROLE_OPTIONS.map((r) => (
+                  <option key={r} value={r}>{ROLE_LABELS[r]}</option>
+                ))}
+              </select>
+              <button
+                type="submit"
+                disabled={inviting}
+                className="px-6 py-2.5 rounded-lg text-sm font-medium text-primary-foreground btn-primary-gradient disabled:opacity-60 flex items-center gap-2"
+              >
+                {inviting && <Loader2 className="w-4 h-4 animate-spin" />}
+                Enviar Convite
+              </button>
+            </form>
+          </div>
+        )}
+
+        <div className="glass-card rounded-xl overflow-hidden">
+          <table className="w-full text-sm">
+            <thead>
+              <tr className="border-b border-border">
+                <th className="text-left p-4 text-muted-foreground font-medium">E-mail</th>
+                <th className="text-left p-4 text-muted-foreground font-medium hidden md:table-cell">Nome</th>
+                <th className="text-left p-4 text-muted-foreground font-medium">Perfil</th>
+                <th className="text-left p-4 text-muted-foreground font-medium">Ações</th>
+              </tr>
+            </thead>
+            <tbody>
+              {users.map((u) => (
+                <tr key={u.role_id} className="border-b border-border/50 hover:bg-secondary/30 transition-colors">
+                  <td className="p-4 text-foreground">{u.email}</td>
+                  <td className="p-4 text-muted-foreground hidden md:table-cell">{u.full_name || "—"}</td>
+                  <td className="p-4">
+                    <span className="text-xs px-2.5 py-1 rounded-full bg-primary/20 text-primary capitalize">
+                      {ROLE_LABELS[u.role] || u.role}
+                    </span>
+                  </td>
+                  <td className="p-4">
+                    {u.user_id !== currentUser?.id && (
+                      <button
+                        onClick={() => handleDeleteRole(u.role_id, u.user_id)}
+                        className="text-muted-foreground hover:text-destructive transition-colors"
+                      >
+                        <Trash2 className="w-4 h-4" />
+                      </button>
+                    )}
+                  </td>
+                </tr>
+              ))}
+              {users.length === 0 && (
+                <tr>
+                  <td colSpan={4} className="p-8 text-center text-muted-foreground">
+                    Nenhum usuário encontrado.
+                  </td>
+                </tr>
+              )}
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </DashboardLayout>
+  );
+};
+
+export default UsersPage;
