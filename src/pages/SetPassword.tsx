@@ -47,7 +47,17 @@ const SetPassword = () => {
     }
 
     setLoading(true);
-    const { error } = await supabase.auth.updateUser({ password });
+    const { error } = await supabase.auth.updateUser({
+      password,
+      data: { full_name: fullName.trim() },
+    });
+
+    // Also update the profiles table
+    const { data: { user } } = await supabase.auth.getUser();
+    if (user) {
+      await supabase.from("profiles").update({ full_name: fullName.trim() }).eq("id", user.id);
+    }
+
     setLoading(false);
 
     if (error) {
