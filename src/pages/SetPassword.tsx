@@ -258,11 +258,14 @@ const SetPassword = () => {
                 </div>
               </div>
               <div>
-                <label className="text-sm font-medium text-foreground mb-1.5 block">Nova Senha</label>
+                <label htmlFor="new-password" className="text-sm font-medium text-foreground mb-1.5 block">Nova Senha</label>
                 <div className="relative">
                   <Lock className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
                   <input
+                    id="new-password"
+                    name="new_password"
                     type="password"
+                    autoComplete="new-password"
                     value={password}
                     onChange={(e) => setPassword(e.target.value)}
                     placeholder="Mínimo 6 caracteres"
