@@ -46,12 +46,12 @@ const STATUS_COLORS: Record<string, string> = {
 };
 
 const LeadsPage = () => {
-  const { hasRole } = useAuth();
+  const { hasRole, roles } = useAuth();
   const [leads, setLeads] = useState<Lead[]>([]);
   const [selectedLead, setSelectedLead] = useState<Lead | null>(null);
   const [leadToDelete, setLeadToDelete] = useState<Lead | null>(null);
   const [deleting, setDeleting] = useState(false);
-  const canEdit = hasRole("admin") || hasRole("manager");
+  const canEdit = roles.includes("admin") || roles.includes("manager");
 
   const fetchLeads = async () => {
     const { data } = await supabase
