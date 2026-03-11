@@ -4,6 +4,8 @@ import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
 import { Loader2, Lock, User } from "lucide-react";
 
+const AUTH_UPDATE_TIMEOUT_MS = 15000;
+
 const SetPassword = () => {
   const [fullName, setFullName] = useState("");
   const [password, setPassword] = useState("");
