@@ -47,27 +47,37 @@ const SetPassword = () => {
     }
 
     setLoading(true);
-    const { error } = await supabase.auth.updateUser({
-      password,
-      data: { full_name: fullName.trim() },
-    });
+    try {
+      const { error } = await supabase.auth.updateUser({
+        password,
+        data: { full_name: fullName.trim() },
+      });
 
-    // Also update the profiles table
-    const { data: { user } } = await supabase.auth.getUser();
-    if (user) {
-      await supabase.from("profiles").update({ full_name: fullName.trim() }).eq("id", user.id);
+      if (error) {
+        console.error("Set password error:", error);
+        toast.error("Erro ao definir senha. Tente novamente ou peça um novo convite.");
+        setLoading(false);
+        return;
+      }
+
+      // Update profiles table (best effort)
+      try {
+        const { data: { user } } = await supabase.auth.getUser();
+        if (user) {
+          await supabase.from("profiles").update({ full_name: fullName.trim() }).eq("id", user.id);
+        }
+      } catch (profileErr) {
+        console.warn("Profile update failed (non-blocking):", profileErr);
+      }
+
+      toast.success("Senha definida com sucesso!");
+      navigate("/dashboard");
+    } catch (err) {
+      console.error("Unexpected error:", err);
+      toast.error("Erro inesperado. Tente novamente.");
+    } finally {
+      setLoading(false);
     }
-
-    setLoading(false);
-
-    if (error) {
-      console.error("Set password error:", error);
-      toast.error("Erro ao definir senha. Tente novamente ou peça um novo convite.");
-      return;
-    }
-
-    toast.success("Senha definida com sucesso!");
-    navigate("/dashboard");
   };
 
   return (
