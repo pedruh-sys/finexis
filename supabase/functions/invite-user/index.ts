@@ -144,7 +144,8 @@ Deno.serve(async (req) => {
       });
     }
 
-    // Create user with a temporary random password
+    // Create user or get existing user
+    let userId: string;
     const tempPassword = crypto.randomUUID() + "Aa1!";
     const { data: newUser, error: createError } = await supabaseAdmin.auth.admin.createUser({
       email,
@@ -153,19 +154,35 @@ Deno.serve(async (req) => {
     });
 
     if (createError) {
-      console.error("Create user error:", createError);
-      return new Response(JSON.stringify({ error: createError.message }), {
-        status: 400,
-        headers: { ...corsHeaders, "Content-Type": "application/json" },
-      });
+      // If user already exists, look up their ID and just assign the role
+      if (createError.message?.includes("already been registered")) {
+        const { data: existingUsers } = await supabaseAdmin.auth.admin.listUsers();
+        const existing = existingUsers?.users?.find((u: any) => u.email === email);
+        if (!existing) {
+          return new Response(JSON.stringify({ error: "Usuário existe mas não foi possível localizá-lo." }), {
+            status: 400,
+            headers: { ...corsHeaders, "Content-Type": "application/json" },
+          });
+        }
+        userId = existing.id;
+      } else {
+        console.error("Create user error:", createError);
+        return new Response(JSON.stringify({ error: createError.message }), {
+          status: 400,
+          headers: { ...corsHeaders, "Content-Type": "application/json" },
+        });
+      }
+    } else {
+      userId = newUser.user!.id;
     }
 
-    // Assign role
-    if (newUser.user) {
-      await supabaseAdmin.from("user_roles").insert({
-        user_id: newUser.user.id,
-        role: role,
-      });
+    // Assign role (upsert to avoid duplicates)
+    const { error: roleError } = await supabaseAdmin.from("user_roles").upsert(
+      { user_id: userId, role: role },
+      { onConflict: "user_id,role" }
+    );
+    if (roleError) {
+      console.error("Role assign error:", roleError);
     }
 
     // Generate a password reset link so the user can set their own password
