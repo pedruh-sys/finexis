@@ -275,11 +275,14 @@ const SetPassword = () => {
               </div>
 
               <div>
-                <label className="text-sm font-medium text-foreground mb-1.5 block">Confirmar Senha</label>
+                <label htmlFor="confirm-password" className="text-sm font-medium text-foreground mb-1.5 block">Confirmar Senha</label>
                 <div className="relative">
                   <Lock className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
                   <input
+                    id="confirm-password"
+                    name="confirm_password"
                     type="password"
+                    autoComplete="new-password"
                     value={confirmPassword}
                     onChange={(e) => setConfirmPassword(e.target.value)}
                     placeholder="Repita a senha"
