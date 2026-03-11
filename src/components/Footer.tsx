@@ -93,7 +93,7 @@ const Footer = () => {
         {/* Bottom bar */}
         <div className="h-px bg-gradient-to-r from-transparent via-primary/40 to-transparent" />
         <div className="pt-6 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-muted-foreground">
-          <span>Documentação Finexis Payments</span>
+          <span>Finexis Payments</span>
           <span>Copyright © 2026 Finexis</span>
         </div>
       </div>
