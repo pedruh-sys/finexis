@@ -198,6 +198,14 @@ const SetPassword = () => {
           ) : (
             <form onSubmit={handleSetPassword} className="space-y-5">
               <div>
+                <label className="text-sm font-medium text-foreground mb-1.5 block">E-mail de acesso</label>
+                <div className="w-full px-4 py-2.5 bg-secondary border border-border rounded-lg text-foreground text-sm">
+                  {inviteEmail || "E-mail do convite"}
+                </div>
+                <p className="text-[11px] text-muted-foreground mt-1">Este e-mail vem do convite e não pode ser alterado.</p>
+              </div>
+
+              <div>
                 <label className="text-sm font-medium text-foreground mb-1.5 block">Nome Completo</label>
                 <div className="relative">
                   <User className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
