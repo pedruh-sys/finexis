@@ -6,6 +6,22 @@ const corsHeaders = {
     "authorization, x-client-info, apikey, content-type, x-supabase-client-platform, x-supabase-client-platform-version, x-supabase-client-runtime, x-supabase-client-runtime-version",
 };
 
+const DEFAULT_SITE_URL = "https://finexis.lovable.app";
+
+const getSafeSiteUrl = (requestedSiteUrl: unknown, originHeader: string | null) => {
+  const candidate = typeof requestedSiteUrl === "string" && requestedSiteUrl.trim().length > 0
+    ? requestedSiteUrl.trim()
+    : originHeader?.trim() || DEFAULT_SITE_URL;
+
+  try {
+    const parsed = new URL(candidate);
+    if (parsed.protocol !== "https:") return DEFAULT_SITE_URL;
+    return parsed.origin;
+  } catch {
+    return DEFAULT_SITE_URL;
+  }
+};
+
 Deno.serve(async (req) => {
   if (req.method === "OPTIONS") {
     return new Response("ok", { headers: corsHeaders });
