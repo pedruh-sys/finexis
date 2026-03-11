@@ -2,9 +2,10 @@ import { useState, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
-import { Loader2, Lock } from "lucide-react";
+import { Loader2, Lock, User } from "lucide-react";
 
 const SetPassword = () => {
+  const [fullName, setFullName] = useState("");
   const [password, setPassword] = useState("");
   const [confirmPassword, setConfirmPassword] = useState("");
   const [loading, setLoading] = useState(false);
@@ -32,6 +33,10 @@ const SetPassword = () => {
       toast.error("Sessão não encontrada. Clique novamente no link do e-mail.");
       return;
     }
+    if (!fullName.trim()) {
+      toast.error("Informe seu nome completo.");
+      return;
+    }
     if (password.length < 6) {
       toast.error("A senha deve ter pelo menos 6 caracteres.");
       return;
@@ -42,7 +47,17 @@ const SetPassword = () => {
     }
 
     setLoading(true);
-    const { error } = await supabase.auth.updateUser({ password });
+    const { error } = await supabase.auth.updateUser({
+      password,
+      data: { full_name: fullName.trim() },
+    });
+
+    // Also update the profiles table
+    const { data: { user } } = await supabase.auth.getUser();
+    if (user) {
+      await supabase.from("profiles").update({ full_name: fullName.trim() }).eq("id", user.id);
+    }
+
     setLoading(false);
 
     if (error) {
@@ -72,6 +87,19 @@ const SetPassword = () => {
             </div>
           ) : (
             <form onSubmit={handleSetPassword} className="space-y-5">
+              <div>
+                <label className="text-sm font-medium text-foreground mb-1.5 block">Nome Completo</label>
+                <div className="relative">
+                  <User className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
+                  <input
+                    type="text"
+                    value={fullName}
+                    onChange={(e) => setFullName(e.target.value)}
+                    placeholder="Seu nome completo"
+                    className="w-full pl-10 pr-4 py-2.5 bg-secondary border border-border rounded-lg text-foreground text-sm placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-primary/50"
+                  />
+                </div>
+              </div>
               <div>
                 <label className="text-sm font-medium text-foreground mb-1.5 block">Nova Senha</label>
                 <div className="relative">
