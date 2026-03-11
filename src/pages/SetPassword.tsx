@@ -12,6 +12,7 @@ const SetPassword = () => {
   const [sessionReady, setSessionReady] = useState(false);
   const [initializingSession, setInitializingSession] = useState(true);
   const [sessionError, setSessionError] = useState<string | null>(null);
+  const [inviteEmail, setInviteEmail] = useState("");
   const navigate = useNavigate();
 
   useEffect(() => {
@@ -24,17 +25,19 @@ const SetPassword = () => {
 
         const token = queryParams.get("token");
         const type = queryParams.get("type");
-        const email = queryParams.get("email");
+        const emailFromLink = (queryParams.get("email") || "").trim().toLowerCase();
         const accessToken = hashParams.get("access_token");
         const refreshToken = hashParams.get("refresh_token");
         const code = queryParams.get("code");
+
+        setInviteEmail(emailFromLink);
 
         // Clear any existing session to avoid conflicts
         if (token || code || accessToken) {
           await supabase.auth.signOut({ scope: "local" });
         }
 
-        if (token && type === "recovery" && email) {
+        if (token && type === "recovery") {
           // Custom token flow: verify OTP directly on client (avoids /verify redirect issues)
           const { error } = await supabase.auth.verifyOtp({
             token_hash: token,
@@ -59,6 +62,7 @@ const SetPassword = () => {
         if (session) {
           setSessionReady(true);
           setSessionError(null);
+          setInviteEmail((session.user.email || "").trim().toLowerCase() || emailFromLink);
         } else {
           setSessionReady(false);
           setSessionError("Sessão não encontrada. Peça um novo link de convite.");
@@ -81,6 +85,10 @@ const SetPassword = () => {
     const { data: { subscription } } = supabase.auth.onAuthStateChange((event, session) => {
       if (!mounted) return;
       if ((event === "PASSWORD_RECOVERY" || event === "SIGNED_IN") && session) {
+        const emailFromLink = (new URLSearchParams(window.location.search).get("email") || "")
+          .trim()
+          .toLowerCase();
+        setInviteEmail((session.user.email || "").trim().toLowerCase() || emailFromLink);
         setSessionReady(true);
         setSessionError(null);
         setInitializingSession(false);
@@ -133,14 +141,16 @@ const SetPassword = () => {
         return;
       }
 
-      try {
-        const { data: { user } } = await supabase.auth.getUser();
-        if (user) {
-          await supabase.from("profiles").update({ full_name: fullName.trim() }).eq("id", user.id);
+      void (async () => {
+        try {
+          const { data: { user } } = await supabase.auth.getUser();
+          if (user) {
+            await supabase.from("profiles").update({ full_name: fullName.trim() }).eq("id", user.id);
+          }
+        } catch (profileErr) {
+          console.warn("Profile update failed (non-blocking):", profileErr);
         }
-      } catch (profileErr) {
-        console.warn("Profile update failed (non-blocking):", profileErr);
-      }
+      })();
 
       toast.success("Senha definida com sucesso!");
       navigate("/dashboard", { replace: true });
@@ -187,6 +197,14 @@ const SetPassword = () => {
             </div>
           ) : (
             <form onSubmit={handleSetPassword} className="space-y-5">
+              <div>
+                <label className="text-sm font-medium text-foreground mb-1.5 block">E-mail de acesso</label>
+                <div className="w-full px-4 py-2.5 bg-secondary border border-border rounded-lg text-foreground text-sm">
+                  {inviteEmail || "E-mail do convite"}
+                </div>
+                <p className="text-[11px] text-muted-foreground mt-1">Este e-mail vem do convite e não pode ser alterado.</p>
+              </div>
+
               <div>
                 <label className="text-sm font-medium text-foreground mb-1.5 block">Nome Completo</label>
                 <div className="relative">
