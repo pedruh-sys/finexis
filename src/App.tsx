@@ -8,6 +8,7 @@ import Index from "./pages/Index.tsx";
 import NotFound from "./pages/NotFound.tsx";
 import Login from "./pages/Login.tsx";
 import SetPassword from "./pages/SetPassword.tsx";
+import ResetPassword from "./pages/ResetPassword.tsx";
 import DashboardHome from "./pages/dashboard/DashboardHome.tsx";
 import LeadsPage from "./pages/dashboard/LeadsPage.tsx";
 import UsersPage from "./pages/dashboard/UsersPage.tsx";
