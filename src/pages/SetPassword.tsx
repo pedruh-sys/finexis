@@ -33,6 +33,10 @@ const SetPassword = () => {
       toast.error("Sessão não encontrada. Clique novamente no link do e-mail.");
       return;
     }
+    if (!fullName.trim()) {
+      toast.error("Informe seu nome completo.");
+      return;
+    }
     if (password.length < 6) {
       toast.error("A senha deve ter pelo menos 6 caracteres.");
       return;
