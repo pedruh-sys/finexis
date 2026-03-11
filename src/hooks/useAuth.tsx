@@ -1,6 +1,6 @@
 import { useState, useEffect, createContext, useContext, ReactNode } from "react";
 import { supabase } from "@/integrations/supabase/client";
-import type { User } from "@supabase/supabase-js";
+import type { Session, User } from "@supabase/supabase-js";
 
 type UserRole = "admin" | "manager" | "viewer";
 
@@ -44,35 +44,50 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
   };
 
   useEffect(() => {
+    let mounted = true;
     let initialSessionHandled = false;
 
-    const { data: { subscription } } = supabase.auth.onAuthStateChange(async (_event, session) => {
+    const applySession = async (session: Session | null) => {
+      if (!mounted) return;
+
       const u = session?.user ?? null;
       setUser(u);
+
       if (u) {
         await fetchRoles(u.id);
       } else {
         setRoles([]);
       }
+
+      if (mounted) {
+        setLoading(false);
+      }
+    };
+
+    const {
+      data: { subscription },
+    } = supabase.auth.onAuthStateChange((_event, session) => {
       initialSessionHandled = true;
-      setLoading(false);
+      // Avoid awaiting Supabase calls directly in onAuthStateChange callback.
+      setTimeout(() => {
+        void applySession(session);
+      }, 0);
     });
 
     // Fallback: if onAuthStateChange doesn't fire quickly, handle it
     const timeout = setTimeout(() => {
-      if (!initialSessionHandled) {
-        supabase.auth.getSession().then(async ({ data: { session } }) => {
-          const u = session?.user ?? null;
-          setUser(u);
-          if (u) {
-            await fetchRoles(u.id);
-          }
-          setLoading(false);
-        }).catch(() => setLoading(false));
-      }
+      if (initialSessionHandled) return;
+
+      void supabase.auth
+        .getSession()
+        .then(({ data: { session } }) => applySession(session))
+        .catch(() => {
+          if (mounted) setLoading(false);
+        });
     }, 1000);
 
     return () => {
+      mounted = false;
       subscription.unsubscribe();
       clearTimeout(timeout);
     };
