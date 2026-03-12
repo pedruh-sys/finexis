@@ -1,58 +1,169 @@
-import { motion } from "framer-motion";
-import heroImage from "@/assets/hero-image.png";
+import { useState, useEffect, useCallback } from "react";
+import { motion, AnimatePresence } from "framer-motion";
+import { ChevronLeft, ChevronRight } from "lucide-react";
+import heroImage1 from "@/assets/hero-image.png";
+import heroImage2 from "@/assets/hero_02_img.png";
+import heroImage3 from "@/assets/hero_03_img.png";
+import heroImage4 from "@/assets/hero_04_img.png";
+
+const slides = [
+  {
+    image: heroImage1,
+    badge: "Finexis Software",
+    title: (
+      <>
+        Infraestrutura tecnológica{" "}
+        <span className="text-gradient-red">para empresas que querem escalar.</span>
+      </>
+    ),
+    description:
+      "Desenvolvemos sistemas, plataformas e soluções digitais com infraestrutura de pagamentos integrada, permitindo que empresas cresçam, automatizem processos e operem com escalabilidade.",
+  },
+  {
+    image: heroImage2,
+    badge: "Ecossistema Tecnológico B2B",
+    title: (
+      <>
+        Automação inteligente{" "}
+        <span className="text-gradient-red">para dar escala ao seu negócio.</span>
+      </>
+    ),
+    description:
+      "Reduza a complexidade técnica e os custos operacionais. Nossas soluções assumem fluxos repetitivos e financeiros, liberando seu time para focar em estratégia e resultados.",
+  },
+  {
+    image: heroImage3,
+    badge: "Ecossistema Tecnológico B2B",
+    title: (
+      <>
+        Tecnologia arquitetada{" "}
+        <span className="text-gradient-red">para suportar o seu crescimento.</span>
+      </>
+    ),
+    description:
+      "Seu sistema evolui junto com a sua empresa. Desenvolvemos soluções flexíveis e seguras, preparadas para atender novos processos e altos volumes de transações sem limitações técnicas.",
+  },
+  {
+    image: heroImage4,
+    badge: "Ecossistema Tecnológico B2B",
+    title: (
+      <>
+        Suporte técnico contínuo,{" "}
+        <span className="text-gradient-red">24/7. Com especialistas reais.</span>
+      </>
+    ),
+    description:
+      "Operações financeiras e tecnológicas não podem parar. Oferecemos monitoramento e atendimento dedicado para garantir a estabilidade e a segurança que o seu negócio exige.",
+  },
+];
 
 const HeroSection = () => {
+  const [current, setCurrent] = useState(0);
+
+  const next = useCallback(() => setCurrent((c) => (c + 1) % slides.length), []);
+  const prev = useCallback(() => setCurrent((c) => (c - 1 + slides.length) % slides.length), []);
+
+  useEffect(() => {
+    const timer = setInterval(next, 7000);
+    return () => clearInterval(timer);
+  }, [next]);
+
+  const slide = slides[current];
+
   return (
     <section id="hero" className="relative min-h-screen flex items-center overflow-hidden pt-20">
-      {/* Full background image */}
-      <div className="absolute inset-0 z-0">
-        <img
-          src={heroImage}
-          alt=""
-          className="absolute right-0 top-0 h-full w-full object-cover object-right opacity-60 lg:opacity-80"
-        />
-        {/* Gradient overlay for text readability */}
-        <div className="absolute inset-0 bg-gradient-to-r from-background via-background/90 to-transparent" />
-        <div className="absolute inset-0 bg-gradient-to-t from-background via-transparent to-background/50" />
-      </div>
+      {/* Background images */}
+      <AnimatePresence mode="wait">
+        <motion.div
+          key={current}
+          className="absolute inset-0 z-0"
+          initial={{ opacity: 0 }}
+          animate={{ opacity: 1 }}
+          exit={{ opacity: 0 }}
+          transition={{ duration: 0.6 }}
+        >
+          <img
+            src={slide.image}
+            alt=""
+            className="absolute right-0 top-0 h-full w-full object-cover object-right opacity-60 lg:opacity-80"
+          />
+          <div className="absolute inset-0 bg-gradient-to-r from-background via-background/90 to-transparent" />
+          <div className="absolute inset-0 bg-gradient-to-t from-background via-transparent to-background/50" />
+        </motion.div>
+      </AnimatePresence>
 
       {/* Glow effect */}
       <div className="absolute top-1/4 right-1/4 w-[600px] h-[600px] bg-primary/10 rounded-full blur-[150px] animate-glow-pulse z-0" />
 
       <div className="container mx-auto relative z-10">
-        <motion.div
-          className="max-w-2xl"
-          initial={{ opacity: 0, x: -40 }}
-          animate={{ opacity: 1, x: 0 }}
-          transition={{ duration: 0.7 }}
-        >
-          <span className="inline-block text-xs font-semibold tracking-widest uppercase text-primary mb-4 px-3 py-1 rounded-full border border-primary/30 bg-primary/10">
-            Finexis Software
-          </span>
-          <h1 className="text-4xl md:text-5xl lg:text-6xl font-extrabold leading-tight mb-6">
-            Infraestrutura tecnológica{" "}
-            <span className="text-gradient-red">para empresas que querem escalar.</span>
-          </h1>
-          <p className="text-muted-foreground text-lg md:text-xl mb-8 max-w-lg leading-relaxed">
-            Desenvolvemos sistemas, plataformas e soluções digitais com infraestrutura de
-            pagamentos integrada, permitindo que empresas cresçam, automatizem processos e
-            operem com escalabilidade.
-          </p>
-          <div className="flex flex-wrap gap-4">
-            <a
-              href="#ecosystem"
-              className="btn-primary-gradient px-7 py-3.5 rounded-full font-semibold text-primary-foreground"
-            >
-              Descubra a Finexis
-            </a>
-            <a
-              href="#contact"
-              className="px-7 py-3.5 rounded-full font-semibold border border-border hover:border-primary/50 text-foreground transition-all hover:bg-secondary"
-            >
-              Fale com especialistas
-            </a>
+        <AnimatePresence mode="wait">
+          <motion.div
+            key={current}
+            className="max-w-2xl"
+            initial={{ opacity: 0, x: -40 }}
+            animate={{ opacity: 1, x: 0 }}
+            exit={{ opacity: 0, x: 40 }}
+            transition={{ duration: 0.5 }}
+          >
+            <span className="inline-block text-xs font-semibold tracking-widest uppercase text-primary mb-4 px-3 py-1 rounded-full border border-primary/30 bg-primary/10">
+              ★ {slide.badge}
+            </span>
+            <h1 className="text-4xl md:text-5xl lg:text-6xl font-extrabold leading-tight mb-6">
+              {slide.title}
+            </h1>
+            <p className="text-muted-foreground text-lg md:text-xl mb-8 max-w-lg leading-relaxed">
+              {slide.description}
+            </p>
+            <div className="flex flex-wrap gap-4">
+              <a
+                href="#ecosystem"
+                className="btn-primary-gradient px-7 py-3.5 rounded-full font-semibold text-primary-foreground"
+              >
+                Descubra a Finexis
+              </a>
+              <a
+                href="#contact"
+                className="px-7 py-3.5 rounded-full font-semibold border border-border hover:border-primary/50 text-foreground transition-all hover:bg-secondary"
+              >
+                Fale com especialistas
+              </a>
+            </div>
+          </motion.div>
+        </AnimatePresence>
+
+        {/* Carousel navigation */}
+        <div className="flex items-center gap-3 mt-10">
+          <button
+            onClick={prev}
+            className="w-10 h-10 rounded-full border border-border/50 flex items-center justify-center text-muted-foreground hover:text-foreground hover:border-primary/50 transition-all"
+            aria-label="Slide anterior"
+          >
+            <ChevronLeft className="w-5 h-5" />
+          </button>
+
+          <div className="flex items-center gap-2">
+            {slides.map((_, i) => (
+              <button
+                key={i}
+                onClick={() => setCurrent(i)}
+                aria-label={`Ir para slide ${i + 1}`}
+                className={`rounded-full transition-all duration-300 ${
+                  i === current
+                    ? "w-8 h-2 bg-gradient-to-r from-primary to-[hsl(260,80%,50%)]"
+                    : "w-2 h-2 bg-muted-foreground/40 hover:bg-muted-foreground/70"
+                }`}
+              />
+            ))}
           </div>
-        </motion.div>
+
+          <button
+            onClick={next}
+            className="w-10 h-10 rounded-full border border-border/50 flex items-center justify-center text-muted-foreground hover:text-foreground hover:border-primary/50 transition-all"
+            aria-label="Próximo slide"
+          >
+            <ChevronRight className="w-5 h-5" />
+          </button>
+        </div>
       </div>
     </section>
   );
