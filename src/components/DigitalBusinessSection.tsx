@@ -16,24 +16,27 @@ const DigitalBusinessSection = () => {
   return (
     <section className="section-darker py-24">
       <div className="container mx-auto">
-        <motion.div
-          className="text-center mb-6"
-          initial={{ opacity: 0, y: 30 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true }}
-        >
-          <h2 className="text-3xl md:text-4xl font-bold">
-            <span className="text-gradient-red">Negócios Digitais,</span> Tech e Escalabilidade
-          </h2>
-        </motion.div>
+        {/* Tabs */}
+        <div className="flex flex-col items-center mb-4">
+          <div className="flex justify-center gap-8 mb-4">
+            <span className="relative px-6 py-2 text-sm font-semibold text-foreground rounded-md bg-gradient-to-r from-primary to-[hsl(260,80%,50%)] cursor-pointer">
+              Negócios Digitais,
+              <br />
+              Tech e Escalabilidade
+            </span>
+            <span className="px-6 py-2 text-sm font-semibold text-muted-foreground cursor-pointer hover:text-foreground transition-colors">
+              Varejo, Serviços e
+              <br />
+              Operações Físicas
+            </span>
+          </div>
 
-        <div className="flex justify-center gap-6 mb-12">
-          <span className="text-primary font-semibold border-b-2 border-primary pb-1 text-sm">
-            Negócios Digitais, Tech e Escalabilidade
-          </span>
-          <span className="text-muted-foreground text-sm">
-            Varejo, Serviços e Operações Físicas
-          </span>
+          {/* Gradient divider */}
+          <div className="w-full max-w-2xl h-px bg-gradient-to-r from-transparent via-primary/60 to-transparent mb-4" />
+
+          <p className="text-muted-foreground text-xs text-center max-w-md">
+            Soluções voltadas para empresas digitais que precisam de tecnologia robusta e infraestrutura financeira integrada.
+          </p>
         </div>
 
         <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
