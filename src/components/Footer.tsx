@@ -42,17 +42,17 @@ const Footer = () => {
             <h4 className="font-semibold mb-4 text-foreground">Contato</h4>
             <ul className="space-y-3 text-sm text-muted-foreground">
               <li className="flex items-center gap-2">
-                <Phone className="w-4 h-4 text-primary" />
+                <Mail className="w-4 h-4 text-primary" />
                 contato@finexis.com.br
               </li>
-              <li className="flex items-center gap-2">
-                <Mail className="w-4 h-4 text-primary" />
+              {/* <li className="flex items-center gap-2">
+                <Phone className="w-4 h-4 text-primary" />
                 +55 (00) 0000-0000
               </li>
               <li className="flex items-center gap-2">
                 <MessageCircle className="w-4 h-4 text-primary" />
                 WhatsApp
-              </li>
+              </li> */}
             </ul>
           </div>
 
