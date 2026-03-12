@@ -22,7 +22,7 @@ const EcosystemSection = () => {
             Diferencial do <span className="text-gradient-red">Ecossistema Finexis</span>
           </h2>
           <p className="text-muted-foreground max-w-2xl mx-auto text-lg">
-            A Finexis Software desenvolve sistemas e plataformas sob medida para fintech, marketplace e SaaS,
+            A Finexis Software desenvolve sistemas e plataformas digitais personalizados para diferentes modelos de negócio,
             unificando tecnologia e gestão financeira em uma única plataforma.
           </p>
         </motion.div>
