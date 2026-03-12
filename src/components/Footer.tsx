@@ -70,8 +70,8 @@ const Footer = () => {
             </ul>
           </div>
 
-          {/* Redes Sociais */}
-          <div>
+          {/* Redes Sociais - oculto temporariamente */}
+          {/* <div>
             <h4 className="font-semibold mb-4 text-foreground">Redes Sociais</h4>
             <div className="flex gap-3">
               <a
@@ -87,7 +87,7 @@ const Footer = () => {
                 <Instagram className="w-4 h-4" />
               </a>
             </div>
-          </div>
+          </div> */}
         </div>
 
         {/* Bottom bar */}

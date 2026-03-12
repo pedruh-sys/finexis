@@ -57,7 +57,7 @@ const PaymentSection = () => {
         >
           {steps.map((step, i) => (
             <div key={i} className="flex items-center gap-3 md:gap-4">
-              <span className={`relative bg-gradient-to-r ${step.gradient} ${step.glow} px-5 py-2.5 rounded-full text-sm font-semibold whitespace-nowrap flex items-center gap-2 text-primary-foreground border-2 ${step.border}`}>
+              <span className={`relative bg-gradient-to-r ${step.gradient} ${step.glow} px-5 py-2.5 rounded-full text-sm font-semibold whitespace-nowrap flex items-center gap-2 text-primary-foreground ${step.border}`}>
                 <step.icon className="w-4 h-4" />
                 {step.label}
               </span>
