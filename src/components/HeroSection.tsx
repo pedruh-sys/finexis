@@ -117,13 +117,13 @@ const HeroSection = () => {
             <div className="flex flex-wrap gap-4">
               <a
                 href="#ecosystem"
-                className="btn-primary-gradient px-7 py-3.5 rounded-full font-semibold text-primary-foreground"
+                className="px-7 py-3.5 rounded-full font-semibold text-white bg-gradient-to-r from-primary via-[hsl(320,70%,40%)] to-[hsl(260,80%,50%)] hover:opacity-90 transition-opacity"
               >
                 Descubra a Finexis
               </a>
               <a
                 href="#contact"
-                className="px-7 py-3.5 rounded-full font-semibold border border-border hover:border-primary/50 text-foreground transition-all hover:bg-secondary"
+                className="px-7 py-3.5 rounded-full font-semibold border-2 border-white/70 text-white hover:border-white transition-colors"
               >
                 Fale com especialistas
               </a>
