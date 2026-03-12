@@ -55,6 +55,21 @@ const DigitalBusinessSection = () => {
             </motion.div>
           ))}
         </div>
+
+        <motion.div
+          className="mt-12 text-center max-w-3xl mx-auto"
+          initial={{ opacity: 0, y: 20 }}
+          whileInView={{ opacity: 1, y: 0 }}
+          viewport={{ once: true }}
+        >
+          <p className="text-muted-foreground text-sm leading-relaxed">
+            Com a Finexis, sua empresa não precisa contratar tecnologia de um lado e pagamentos de outro.{" "}
+            <strong className="text-foreground">
+              Desenvolvemos sistemas completos que já nascem com a infraestrutura financeira integrada
+            </strong>
+            , permitindo que sua operação cresça com mais eficiência, automação e escalabilidade.
+          </p>
+        </motion.div>
       </div>
     </section>
   );
