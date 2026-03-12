@@ -86,15 +86,6 @@ const ContactSection = () => {
               o ecossistema Finexis pode transformar a tecnologia e os
               pagamentos do seu negócio.
             </p>
-            <a
-              href="https://wa.me/5511999999999"
-              target="_blank"
-              rel="noopener noreferrer"
-              className="inline-flex items-center gap-3 bg-[hsl(142,70%,40%)] hover:bg-[hsl(142,70%,35%)] text-white px-8 py-4 rounded-full font-semibold text-base transition-colors"
-            >
-              <MessageCircle className="w-5 h-5" />
-              Falar com um Especialista
-            </a>
           </motion.div>
 
           {/* Right – form */}
