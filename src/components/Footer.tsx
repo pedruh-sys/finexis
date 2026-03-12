@@ -23,9 +23,9 @@ const Footer = () => {
             <div className="flex items-center mb-3">
               <img src={logoFinexis} alt="Finexis" className="h-8" />
             </div>
-            <p className="text-muted-foreground text-xs">
+            {/* <p className="text-muted-foreground text-xs">
               CNPJ: 00.000.000/0000-00
-            </p>
+            </p> */}
             <button
               onClick={scrollToTop}
               className="mt-6 flex items-center gap-2 text-xs font-semibold tracking-widest uppercase text-foreground hover:text-primary transition-colors"
