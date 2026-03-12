@@ -227,7 +227,7 @@ Deno.serve(async (req) => {
     await transport.sendMail({
       from: `"Finexis" <${smtpUser}>`,
       to: smtpUser,
-      cc: "roberto@hubversa.com",
+      cc: "barbara@hubversa.com",
       subject: `[Finexis] Novo contato recebido: ${nome}`,
       html: internalLeadEmail({ nome, empresa: empresa || "", email, cargo: cargo || "", telefone: telefone || "", mensagem: mensagem || "" }),
     });
