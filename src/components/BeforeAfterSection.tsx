@@ -27,8 +27,7 @@ const BeforeAfterSection = () => {
             Sua operação tem desafios únicos, e a tecnologia precisa acompanhá-los.
           </h2>
           <p className="text-muted-foreground max-w-2xl mx-auto text-lg">
-            Saiba como nossas plataformas digitais e escaláveis, respeitando as regras do negócio da
-            sua empresa para entregar eficiência operacional máxima e controle total.
+            Desenvolvemos plataformas robustas e escaláveis, mapeando as regras de negócio da sua empresa para entregar eficiência operacional máxima e controle total.
           </p>
         </motion.div>
 
