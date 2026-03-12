@@ -47,11 +47,11 @@ const tabs = [
     items: varejoItems,
     bottomText: (
       <>
-        A Finexis entende que operações físicas possuem desafios únicos.{" "}
+        Com a Finexis, sua empresa não precisa contratar tecnologia de um lado e pagamentos de outro.{" "}
         <strong className="text-foreground">
-          Integramos gestão e pagamentos em uma única plataforma
+          Desenvolvemos sistemas completos que já nascem com a infraestrutura financeira integrada
         </strong>
-        , simplificando processos e aumentando a eficiência do seu negócio presencial.
+        , permitindo que sua operação cresça com mais eficiência, automação e escalabilidade.
       </>
     ),
   },
