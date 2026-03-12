@@ -17,26 +17,29 @@ const DigitalBusinessSection = () => {
     <section className="section-darker py-24">
       <div className="container mx-auto">
         {/* Tabs */}
-        <div className="flex flex-col items-center mb-4">
-          <div className="flex justify-center gap-8 mb-4">
-            <span className="relative px-6 py-2 text-sm font-semibold text-foreground rounded-md bg-gradient-to-r from-primary to-[hsl(260,80%,50%)] cursor-pointer">
+        <div className="flex items-stretch mb-8">
+          {/* Left block - active tab */}
+          <div className="flex-1 flex flex-col items-center">
+            <span className="text-sm font-semibold text-foreground text-center cursor-pointer mb-3">
               Negócios Digitais,
               <br />
               Tech e Escalabilidade
             </span>
-            <span className="px-6 py-2 text-sm font-semibold text-muted-foreground cursor-pointer hover:text-foreground transition-colors">
+            <div className="w-full h-1 bg-gradient-to-r from-primary to-accent" />
+            <p className="text-muted-foreground text-xs text-center max-w-sm mt-3">
+              Soluções voltadas para empresas digitais que precisam de tecnologia robusta e infraestrutura financeira integrada.
+            </p>
+          </div>
+
+          {/* Right block - inactive tab */}
+          <div className="flex-1 flex flex-col items-center">
+            <span className="text-sm font-semibold text-muted-foreground text-center cursor-pointer hover:text-foreground transition-colors mb-3">
               Varejo, Serviços e
               <br />
               Operações Físicas
             </span>
+            <div className="w-full h-1 bg-muted/30" />
           </div>
-
-          {/* Gradient divider */}
-          <div className="w-full max-w-2xl h-px bg-gradient-to-r from-transparent via-primary/60 to-transparent mb-4" />
-
-          <p className="text-muted-foreground text-xs text-center max-w-md">
-            Soluções voltadas para empresas digitais que precisam de tecnologia robusta e infraestrutura financeira integrada.
-          </p>
         </div>
 
         <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
