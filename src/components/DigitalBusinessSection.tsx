@@ -1,15 +1,15 @@
 import { motion } from "framer-motion";
-import { BarChart3, Users, Code, Wallet, Laptop, LayoutDashboard, TrendingUp, Server } from "lucide-react";
+import { Cloud, ShoppingCart, Rocket, RefreshCw, Truck, Network, Database, Settings } from "lucide-react";
 
 const items = [
-  { icon: BarChart3, label: "Analytics" },
-  { icon: Users, label: "Team Meeting" },
-  { icon: Code, label: "Coding" },
-  { icon: Wallet, label: "Finance" },
-  { icon: Laptop, label: "Laptop Work" },
-  { icon: LayoutDashboard, label: "Dashboards" },
-  { icon: TrendingUp, label: "Startup Growth" },
-  { icon: Server, label: "Infrastructure" },
+  { icon: Cloud, label: "SaaS e Plataformas Digitais" },
+  { icon: ShoppingCart, label: "Marketplaces e E-commerces" },
+  { icon: Rocket, label: "Startups e Scale-ups" },
+  { icon: RefreshCw, label: "Plataformas de Serviços e Recorrência" },
+  { icon: Truck, label: "Logística e Distribuição" },
+  { icon: Network, label: "Franquias e Redes Digitais" },
+  { icon: Database, label: "Sistemas de Gestão Empresarial (ERP)" },
+  { icon: Settings, label: "Projetos Tecnológicos Customizados" },
 ];
 
 const DigitalBusinessSection = () => {
