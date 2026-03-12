@@ -117,18 +117,12 @@ function clientConfirmationEmail(nome: string) {
         </tr>
         <tr>
           <td style="padding:36px 40px;">
-            <h1 style="margin:0 0 20px;font-size:22px;color:${BRAND.dark};font-weight:700;">Recebemos seu contato!</h1>
+            <h1 style="margin:0 0 20px;font-size:22px;color:${BRAND.dark};font-weight:700;">Recebemos suas informações!</h1>
             <p style="margin:0 0 16px;font-size:15px;color:#333;line-height:1.7;">
               Olá, <strong>${firstName}</strong>.
             </p>
-            <p style="margin:0 0 16px;font-size:15px;color:#333;line-height:1.7;">
-              Recebemos sua mensagem enviada pelo site da Finexis e nossa equipe já está analisando as informações.
-            </p>
-            <p style="margin:0 0 16px;font-size:15px;color:#333;line-height:1.7;">
-              Em breve entraremos em contato para entender melhor o seu desafio ou projeto e apresentar as melhores soluções.
-            </p>
             <p style="margin:0 0 24px;font-size:15px;color:#333;line-height:1.7;">
-              Se sua solicitação for urgente, você também pode entrar em contato diretamente pelos nossos canais oficiais.
+              Recebemos as suas informações e, em breve, nossos especialistas entrarão em contato para entendermos a fundo o seu desafio e desenharmos a melhor arquitetura de tecnologia para a sua operação.
             </p>
             <table cellpadding="0" cellspacing="0">
               <tr>
