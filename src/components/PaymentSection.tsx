@@ -2,10 +2,10 @@ import { motion } from "framer-motion";
 import { ArrowRight, CreditCard, PieChart, Zap, ShoppingCart, Database, BarChart3 } from "lucide-react";
 
 const steps = [
-  { label: "Transação / Pedido", icon: ShoppingCart, gradient: "from-[hsl(0,85%,50%)] to-[hsl(330,80%,45%)]", glow: "shadow-[0_0_30px_hsl(0,85%,55%/0.6),inset_0_0_15px_hsl(0,85%,70%/0.2)]", border: "border-[hsl(0,85%,65%/0.6)]" },
-  { label: "Processamento Integrado", icon: CreditCard, gradient: "from-[hsl(330,80%,45%)] to-[hsl(280,70%,50%)]", glow: "shadow-[0_0_30px_hsl(310,80%,50%/0.6),inset_0_0_15px_hsl(310,80%,65%/0.2)]", border: "border-[hsl(310,80%,65%/0.6)]" },
-  { label: "Conciliação Automática", icon: Database, gradient: "from-[hsl(280,70%,50%)] to-[hsl(260,80%,55%)]", glow: "shadow-[0_0_30px_hsl(270,70%,55%/0.6),inset_0_0_15px_hsl(270,70%,70%/0.2)]", border: "border-[hsl(270,70%,70%/0.6)]" },
-  { label: "Dashboard Financeiro", icon: BarChart3, gradient: "from-[hsl(260,80%,55%)] to-[hsl(240,80%,60%)]", glow: "shadow-[0_0_30px_hsl(250,80%,60%/0.6),inset_0_0_15px_hsl(250,80%,75%/0.2)]", border: "border-[hsl(250,80%,75%/0.6)]" },
+  { label: "Transação / Pedido", icon: ShoppingCart, gradient: "from-[hsl(0,85%,50%)] to-[hsl(330,80%,45%)]", glow: "shadow-[0_0_40px_hsl(0,85%,55%/0.7),inset_0_0_20px_hsl(0,85%,70%/0.25)]", border: "border-[3px] border-[hsl(0,85%,60%/0.7)]" },
+  { label: "Processamento Integrado", icon: CreditCard, gradient: "from-[hsl(330,80%,45%)] to-[hsl(280,70%,50%)]", glow: "shadow-[0_0_40px_hsl(310,80%,50%/0.7),inset_0_0_20px_hsl(310,80%,65%/0.25)]", border: "border-[3px] border-[hsl(310,80%,60%/0.7)]" },
+  { label: "Conciliação Automática", icon: Database, gradient: "from-[hsl(280,70%,50%)] to-[hsl(260,80%,55%)]", glow: "shadow-[0_0_40px_hsl(270,70%,55%/0.7),inset_0_0_20px_hsl(270,70%,65%/0.25)]", border: "border-[3px] border-[hsl(270,70%,60%/0.7)]" },
+  { label: "Dashboard Financeiro", icon: BarChart3, gradient: "from-[hsl(260,80%,55%)] to-[hsl(240,80%,60%)]", glow: "shadow-[0_0_40px_hsl(250,80%,60%/0.7),inset_0_0_20px_hsl(250,80%,70%/0.25)]", border: "border-[3px] border-[hsl(250,80%,65%/0.7)]" },
 ];
 
 const features = [
@@ -57,7 +57,7 @@ const PaymentSection = () => {
         >
           {steps.map((step, i) => (
             <div key={i} className="flex items-center gap-3 md:gap-4">
-              <span className={`relative bg-gradient-to-r ${step.gradient} ${step.glow} px-5 py-2.5 rounded-full text-sm font-semibold whitespace-nowrap flex items-center gap-2 text-primary-foreground border-2 ${step.border}`}>
+              <span className={`relative bg-gradient-to-r ${step.gradient} ${step.glow} px-5 py-2.5 rounded-full text-sm font-semibold whitespace-nowrap flex items-center gap-2 text-primary-foreground ${step.border}`}>
                 <step.icon className="w-4 h-4" />
                 {step.label}
               </span>

@@ -23,9 +23,9 @@ const Footer = () => {
             <div className="flex items-center mb-3">
               <img src={logoFinexis} alt="Finexis" className="h-8" />
             </div>
-            <p className="text-muted-foreground text-xs">
+            {/* <p className="text-muted-foreground text-xs">
               CNPJ: 00.000.000/0000-00
-            </p>
+            </p> */}
             <button
               onClick={scrollToTop}
               className="mt-6 flex items-center gap-2 text-xs font-semibold tracking-widest uppercase text-foreground hover:text-primary transition-colors"
@@ -42,17 +42,17 @@ const Footer = () => {
             <h4 className="font-semibold mb-4 text-foreground">Contato</h4>
             <ul className="space-y-3 text-sm text-muted-foreground">
               <li className="flex items-center gap-2">
-                <Phone className="w-4 h-4 text-primary" />
+                <Mail className="w-4 h-4 text-primary" />
                 contato@finexis.com.br
               </li>
-              <li className="flex items-center gap-2">
-                <Mail className="w-4 h-4 text-primary" />
+              {/* <li className="flex items-center gap-2">
+                <Phone className="w-4 h-4 text-primary" />
                 +55 (00) 0000-0000
               </li>
               <li className="flex items-center gap-2">
                 <MessageCircle className="w-4 h-4 text-primary" />
                 WhatsApp
-              </li>
+              </li> */}
             </ul>
           </div>
 
@@ -70,8 +70,8 @@ const Footer = () => {
             </ul>
           </div>
 
-          {/* Redes Sociais */}
-          <div>
+          {/* Redes Sociais - oculto temporariamente */}
+          {/* <div>
             <h4 className="font-semibold mb-4 text-foreground">Redes Sociais</h4>
             <div className="flex gap-3">
               <a
@@ -87,7 +87,7 @@ const Footer = () => {
                 <Instagram className="w-4 h-4" />
               </a>
             </div>
-          </div>
+          </div> */}
         </div>
 
         {/* Bottom bar */}
