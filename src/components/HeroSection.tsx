@@ -1,5 +1,5 @@
 import { useState, useEffect, useCallback, useRef } from "react";
-import { motion } from "framer-motion";
+import { motion, AnimatePresence } from "framer-motion";
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import heroImage1 from "@/assets/hero-image.png";
 import heroImage2 from "@/assets/hero_02_img.png";
@@ -55,17 +55,16 @@ const slides = [
   },
 ];
 
-const slopeKeyframes = [0, 0, 0, 0, 0, 0.5, 1, 1.5, 2, 2, 2, 2, 2, 2, 1.5, 1, 0.5, 0];
-
 const HeroSection = () => {
   const [current, setCurrent] = useState(0);
   const [bottomIndex, setBottomIndex] = useState(0);
-
+  const [filterActive, setFilterActive] = useState(false);
   const transitioningRef = useRef(false);
   const currentRef = useRef(0);
   const slopeRef = useRef<SVGFEFuncAElement>(null);
   const rafRef = useRef<number>();
 
+  // Preload all hero images
   useEffect(() => {
     allImages.forEach((src) => {
       const img = new Image();
@@ -78,31 +77,32 @@ const HeroSection = () => {
 
     transitioningRef.current = true;
 
+    // Bottom shows the TARGET image
     setBottomIndex(index);
-    setCurrent(index);
+    setFilterActive(true);
+
+    // Set slope high immediately
+    if (slopeRef.current) {
+      slopeRef.current.setAttribute("slope", "50");
+    }
 
     const startTime = performance.now();
-    const duration = 8000;
+    const duration = 3000;
 
     const tick = (time: number) => {
       const progress = Math.min((time - startTime) / duration, 1);
-
-      const t = progress * (slopeKeyframes.length - 1);
-      const i = Math.floor(t);
-      const frac = t - i;
-
-      const currentValue = slopeKeyframes[i];
-      const nextValue = slopeKeyframes[i + 1] ?? currentValue;
-
-      const slope = currentValue + (nextValue - currentValue) * frac;
-
+      const eased = 1 - Math.pow(1 - progress, 2.5);
+      const slope = 50 * (1 - eased);
       slopeRef.current?.setAttribute("slope", String(slope));
 
       if (progress < 1) {
         rafRef.current = requestAnimationFrame(tick);
       } else {
+        // Transition complete
         currentRef.current = index;
+        setCurrent(index);
         setBottomIndex(index);
+        setFilterActive(false);
         transitioningRef.current = false;
       }
     };
@@ -135,74 +135,85 @@ const HeroSection = () => {
 
   return (
     <section id="hero" className="relative min-h-screen flex items-center overflow-hidden pt-20">
+      {/* SVG Filter Definition */}
       <svg width="0" height="0" className="absolute">
         <defs>
           <filter id="ink-dissolve" x="0%" y="0%" width="100%" height="100%">
-            <feTurbulence type="fractalNoise" baseFrequency="0.012" />
+            <feTurbulence type="fractalNoise" baseFrequency=".015" numOctaves="4" />
             <feColorMatrix type="luminanceToAlpha" />
             <feComponentTransfer>
-              <feFuncA ref={slopeRef} type="linear" slope="0" />
+              <feFuncA ref={slopeRef} type="linear" slope="50" />
             </feComponentTransfer>
             <feComponentTransfer>
               <feFuncA type="discrete" tableValues="0 1" />
             </feComponentTransfer>
-            <feGaussianBlur stdDeviation="1" />
+            <feGaussianBlur stdDeviation="1.5" />
             <feComposite operator="in" in="SourceGraphic" />
           </filter>
         </defs>
       </svg>
 
+      {/* BOTTOM layer — target image */}
       <div className="absolute inset-0 z-0">
         <img
           src={slides[bottomIndex].image}
           alt=""
-          className="absolute right-0 top-0 h-full w-full object-cover object-right"
+          className="absolute right-0 top-0 h-full w-full object-cover object-right opacity-60 lg:opacity-80"
         />
         <div className="absolute inset-0 bg-gradient-to-r from-background via-background/90 to-transparent" />
         <div className="absolute inset-0 bg-gradient-to-t from-background via-transparent to-background/50" />
       </div>
 
-      <div className="absolute inset-0 z-[1]" style={{ filter: "url(#ink-dissolve)" }}>
+      {/* TOP layer — current image with dissolve filter */}
+      <div className="absolute inset-0 z-[1]" style={filterActive ? { filter: "url(#ink-dissolve)" } : undefined}>
         <img
           src={slides[current].image}
           alt=""
-          className="absolute right-0 top-0 h-full w-full object-cover object-right"
+          className="absolute right-0 top-0 h-full w-full object-cover object-right opacity-60 lg:opacity-80"
         />
         <div className="absolute inset-0 bg-gradient-to-r from-background via-background/90 to-transparent" />
         <div className="absolute inset-0 bg-gradient-to-t from-background via-transparent to-background/50" />
       </div>
 
+      {/* Glow effect */}
       <div className="absolute top-1/4 right-1/4 w-[600px] h-[600px] bg-primary/10 rounded-full blur-[150px] animate-glow-pulse z-[2]" />
 
+      {/* Content */}
       <div className="container mx-auto relative z-10">
-        <motion.div
-          key={current}
-          className="max-w-2xl"
-          initial={{ opacity: 0 }}
-          animate={{ opacity: 1 }}
-          transition={{ duration: 1.2, ease: "easeOut" }}
-        >
-          <span className="inline-block text-xs font-semibold tracking-widest uppercase text-primary mb-4 px-3 py-1 rounded-full border border-primary/30 bg-primary/10">
-            ★ {slide.badge}
-          </span>
-          <h1 className="text-4xl md:text-5xl lg:text-6xl font-extrabold leading-tight mb-6">{slide.title}</h1>
-          <p className="text-muted-foreground text-lg md:text-xl mb-8 max-w-lg leading-relaxed">{slide.description}</p>
-          <div className="flex flex-wrap gap-4">
-            <a
-              href="#ecosystem"
-              className="px-7 py-3.5 rounded-full font-semibold text-white bg-gradient-to-r from-primary via-[hsl(320,70%,40%)] to-[hsl(260,80%,50%)] hover:opacity-90 transition-opacity"
-            >
-              Descubra a Finexis
-            </a>
-            <a
-              href="#contact"
-              className="px-7 py-3.5 rounded-full font-semibold border-2 border-white/70 text-white hover:border-white transition-colors"
-            >
-              Fale com especialistas
-            </a>
-          </div>
-        </motion.div>
+        <AnimatePresence mode="wait">
+          <motion.div
+            key={current}
+            className="max-w-2xl"
+            initial={{ opacity: 0, x: -40 }}
+            animate={{ opacity: 1, x: 0 }}
+            exit={{ opacity: 0, x: 40 }}
+            transition={{ duration: 0.5 }}
+          >
+            <span className="inline-block text-xs font-semibold tracking-widest uppercase text-primary mb-4 px-3 py-1 rounded-full border border-primary/30 bg-primary/10">
+              ★ {slide.badge}
+            </span>
+            <h1 className="text-4xl md:text-5xl lg:text-6xl font-extrabold leading-tight mb-6">{slide.title}</h1>
+            <p className="text-muted-foreground text-lg md:text-xl mb-8 max-w-lg leading-relaxed">
+              {slide.description}
+            </p>
+            <div className="flex flex-wrap gap-4">
+              <a
+                href="#ecosystem"
+                className="px-7 py-3.5 rounded-full font-semibold text-white bg-gradient-to-r from-primary via-[hsl(320,70%,40%)] to-[hsl(260,80%,50%)] hover:opacity-90 transition-opacity"
+              >
+                Descubra a Finexis
+              </a>
+              <a
+                href="#contact"
+                className="px-7 py-3.5 rounded-full font-semibold border-2 border-white/70 text-white hover:border-white transition-colors"
+              >
+                Fale com especialistas
+              </a>
+            </div>
+          </motion.div>
+        </AnimatePresence>
 
+        {/* Carousel navigation */}
         <div className="flex items-center gap-3 mt-10">
           <button
             onClick={prev}
