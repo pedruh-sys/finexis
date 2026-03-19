@@ -91,7 +91,7 @@ const HeroSection = () => {
 
       // Animate slope: 50 → 0 (current image dissolves away, revealing next underneath)
       const startTime = performance.now();
-      const duration = 1600;
+      const duration = 3000;
 
       const tick = (time: number) => {
         const progress = Math.min((time - startTime) / duration, 1);
@@ -127,7 +127,7 @@ const HeroSection = () => {
   const prev = useCallback(() => goTo((current - 1 + slides.length) % slides.length), [current, goTo]);
 
   useEffect(() => {
-    const timer = setInterval(next, 7000);
+    const timer = setInterval(next, 10000);
     return () => clearInterval(timer);
   }, [next]);
 
