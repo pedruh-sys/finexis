@@ -63,7 +63,8 @@ const HeroSection = () => {
   const [current, setCurrent] = useState(0);
   const [bottomIndex, setBottomIndex] = useState(0);
   const [filterActive, setFilterActive] = useState(false);
-  const [isTransitioning, setIsTransitioning] = useState(false);
+  const transitioningRef = useRef(false);
+  const currentRef = useRef(0);
   const slopeRef = useRef<SVGFEFuncAElement>(null);
   const rafRef = useRef<number>();
 
@@ -75,56 +76,59 @@ const HeroSection = () => {
     });
   }, []);
 
-  const goTo = useCallback(
-    (index: number) => {
-      if (isTransitioning || index === current) return;
+  const goTo = useCallback((index: number) => {
+    if (transitioningRef.current || index === currentRef.current) return;
 
-      // Bottom shows the TARGET image (revealed as top dissolves)
-      setBottomIndex(index);
-      setFilterActive(true);
-      setIsTransitioning(true);
+    transitioningRef.current = true;
 
-      // Set slope high immediately so top layer covers bottom fully
-      if (slopeRef.current) {
-        slopeRef.current.setAttribute("slope", "50");
+    // Bottom shows the TARGET image
+    setBottomIndex(index);
+    setFilterActive(true);
+
+    // Set slope high immediately
+    if (slopeRef.current) {
+      slopeRef.current.setAttribute("slope", "50");
+    }
+
+    const startTime = performance.now();
+    const duration = 3000;
+
+    const tick = (time: number) => {
+      const progress = Math.min((time - startTime) / duration, 1);
+      const eased = 1 - Math.pow(1 - progress, 2.5);
+      const slope = 50 * (1 - eased);
+      slopeRef.current?.setAttribute("slope", String(slope));
+
+      if (progress < 1) {
+        rafRef.current = requestAnimationFrame(tick);
+      } else {
+        // Transition complete
+        currentRef.current = index;
+        setCurrent(index);
+        setBottomIndex(index);
+        setFilterActive(false);
+        transitioningRef.current = false;
       }
+    };
 
-      // Animate slope: 50 → 0 (current image dissolves away, revealing next underneath)
-      const startTime = performance.now();
-      const duration = 3000;
+    rafRef.current = requestAnimationFrame(tick);
+  }, []);
 
-      const tick = (time: number) => {
-        const progress = Math.min((time - startTime) / duration, 1);
-        // Ease-out curve for organic feel
-        const eased = 1 - Math.pow(1 - progress, 2.5);
-        const slope = 50 * (1 - eased);
-        slopeRef.current?.setAttribute("slope", String(slope));
-
-        if (progress < 1) {
-          rafRef.current = requestAnimationFrame(tick);
-        } else {
-          // Transition complete — swap layers
-          setCurrent(index);
-          setBottomIndex(index);
-          setFilterActive(false);
-          setIsTransitioning(false);
-        }
-      };
-
-      rafRef.current = requestAnimationFrame(tick);
-    },
-    [current, isTransitioning]
-  );
-
-  // Cleanup animation frame on unmount
   useEffect(() => {
     return () => {
       if (rafRef.current) cancelAnimationFrame(rafRef.current);
     };
   }, []);
 
-  const next = useCallback(() => goTo((current + 1) % slides.length), [current, goTo]);
-  const prev = useCallback(() => goTo((current - 1 + slides.length) % slides.length), [current, goTo]);
+  const next = useCallback(() => {
+    const nextIdx = (currentRef.current + 1) % slides.length;
+    goTo(nextIdx);
+  }, [goTo]);
+
+  const prev = useCallback(() => {
+    const prevIdx = (currentRef.current - 1 + slides.length) % slides.length;
+    goTo(prevIdx);
+  }, [goTo]);
 
   useEffect(() => {
     const timer = setInterval(next, 10000);
@@ -135,31 +139,25 @@ const HeroSection = () => {
 
   return (
     <section id="hero" className="relative min-h-screen flex items-center overflow-hidden pt-20">
-      {/* SVG Filter Definition (hidden, zero-size) */}
+      {/* SVG Filter Definition */}
       <svg width="0" height="0" className="absolute">
         <defs>
           <filter id="ink-dissolve" x="0%" y="0%" width="100%" height="100%">
-            {/* 1. Generate fractal noise pattern */}
             <feTurbulence type="fractalNoise" baseFrequency=".015" numOctaves="4" />
-            {/* 2. Convert noise to alpha channel */}
             <feColorMatrix type="luminanceToAlpha" />
-            {/* 3. Scale alpha by slope — higher slope = more coverage */}
             <feComponentTransfer>
               <feFuncA ref={slopeRef} type="linear" slope="50" />
             </feComponentTransfer>
-            {/* 4. Threshold to binary (ink blot edges) */}
             <feComponentTransfer>
               <feFuncA type="discrete" tableValues="0 1" />
             </feComponentTransfer>
-            {/* 5. Soften edges slightly */}
             <feGaussianBlur stdDeviation="1.5" />
-            {/* 6. Use as mask on the source image */}
             <feComposite operator="in" in="SourceGraphic" />
           </filter>
         </defs>
       </svg>
 
-      {/* BOTTOM layer — target/next image, always fully visible */}
+      {/* BOTTOM layer — target image */}
       <div className="absolute inset-0 z-0">
         <img
           src={slides[bottomIndex].image}
@@ -170,7 +168,7 @@ const HeroSection = () => {
         <div className="absolute inset-0 bg-gradient-to-t from-background via-transparent to-background/50" />
       </div>
 
-      {/* TOP layer — current image, dissolves away via SVG filter */}
+      {/* TOP layer — current image with dissolve filter */}
       <div
         className="absolute inset-0 z-[1]"
         style={filterActive ? { filter: "url(#ink-dissolve)" } : undefined}
