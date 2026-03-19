@@ -7,12 +7,7 @@ import heroImage3 from "@/assets/hero_03_img.png";
 import heroImage4 from "@/assets/hero_04_img.png";
 
 const allImages = [heroImage1, heroImage2, heroImage3, heroImage4];
-const slopeKeyframes = [0, 0, 0, 0, 0, 0.5, 1, 1.5, 2, 2, 2, 2, 2, 2, 1.5, 1, 0.5, 0];
-const slopeValues = slopeKeyframes.join(";");
-const transitionDuration = 8000;
 const autoplayDuration = 10000;
-const firstFullDissolveIndex = slopeKeyframes.indexOf(2);
-const swapDelay = (firstFullDissolveIndex / (slopeKeyframes.length - 1)) * transitionDuration;
 
 const slides = [
   {
@@ -63,13 +58,8 @@ const slides = [
 
 const HeroSection = () => {
   const [current, setCurrent] = useState(0);
-  const [bottomIndex, setBottomIndex] = useState(0);
-  const [filterActive, setFilterActive] = useState(false);
-  const [animationCycle, setAnimationCycle] = useState(0);
   const transitioningRef = useRef(false);
   const currentRef = useRef(0);
-  const swapTimeoutRef = useRef<number>();
-  const finishTimeoutRef = useRef<number>();
 
   useEffect(() => {
     allImages.forEach((src) => {
@@ -78,43 +68,15 @@ const HeroSection = () => {
     });
   }, []);
 
-  const clearTransitionTimers = useCallback(() => {
-    if (swapTimeoutRef.current) {
-      window.clearTimeout(swapTimeoutRef.current);
-    }
-
-    if (finishTimeoutRef.current) {
-      window.clearTimeout(finishTimeoutRef.current);
-    }
+  const goTo = useCallback((index: number) => {
+    if (transitioningRef.current || index === currentRef.current) return;
+    transitioningRef.current = true;
+    currentRef.current = index;
+    setCurrent(index);
+    setTimeout(() => {
+      transitioningRef.current = false;
+    }, 600);
   }, []);
-
-  const goTo = useCallback(
-    (index: number) => {
-      if (transitioningRef.current || index === currentRef.current) return;
-
-      clearTransitionTimers();
-      transitioningRef.current = true;
-      setBottomIndex(index);
-      setFilterActive(true);
-      setAnimationCycle((cycle) => cycle + 1);
-
-      swapTimeoutRef.current = window.setTimeout(() => {
-        currentRef.current = index;
-        setCurrent(index);
-      }, swapDelay);
-
-      finishTimeoutRef.current = window.setTimeout(() => {
-        setBottomIndex(index);
-        setFilterActive(false);
-        transitioningRef.current = false;
-      }, transitionDuration);
-    },
-    [clearTransitionTimers],
-  );
-
-  useEffect(() => {
-    return () => clearTransitionTimers();
-  }, [clearTransitionTimers]);
 
   const next = useCallback(() => {
     const nextIdx = (currentRef.current + 1) % slides.length;
@@ -135,50 +97,19 @@ const HeroSection = () => {
 
   return (
     <section id="hero" className="relative min-h-screen flex items-center overflow-hidden pt-20">
-      <svg width="0" height="0" className="absolute" aria-hidden="true" focusable="false">
-        <defs>
-          <filter id="turbulent-dissolve" x="0%" y="0%" width="100%" height="100%">
-            <feTurbulence type="fractalNoise" baseFrequency="0.012" />
-            <feColorMatrix type="luminanceToAlpha" />
-            <feComponentTransfer>
-              <feFuncA type="linear" slope="0">
-                {filterActive ? (
-                  <animate
-                    key={animationCycle}
-                    attributeName="slope"
-                    values={slopeValues}
-                    dur="8s"
-                    repeatCount="1"
-                    fill="freeze"
-                  />
-                ) : null}
-              </feFuncA>
-            </feComponentTransfer>
-            <feComponentTransfer>
-              <feFuncA type="discrete" tableValues="0 1" />
-            </feComponentTransfer>
-            <feGaussianBlur stdDeviation="1" />
-            <feComposite operator="in" in="SourceGraphic" />
-          </filter>
-        </defs>
-      </svg>
-
       <div className="absolute inset-0 z-0">
-        <img
-          src={slides[bottomIndex].image}
-          alt=""
-          className="absolute right-0 top-0 h-full w-full object-cover object-right opacity-60 lg:opacity-80"
-        />
-        <div className="absolute inset-0 bg-gradient-to-r from-background via-background/90 to-transparent" />
-        <div className="absolute inset-0 bg-gradient-to-t from-background via-transparent to-background/50" />
-      </div>
-
-      <div className="absolute inset-0 z-[1]" style={filterActive ? { filter: "url(#turbulent-dissolve)" } : undefined}>
-        <img
-          src={slides[current].image}
-          alt=""
-          className="absolute right-0 top-0 h-full w-full object-cover object-right opacity-60 lg:opacity-80"
-        />
+        <AnimatePresence mode="wait">
+          <motion.img
+            key={current}
+            src={slide.image}
+            alt=""
+            className="absolute right-0 top-0 h-full w-full object-cover object-right opacity-60 lg:opacity-80"
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            transition={{ duration: 0.8 }}
+          />
+        </AnimatePresence>
         <div className="absolute inset-0 bg-gradient-to-r from-background via-background/90 to-transparent" />
         <div className="absolute inset-0 bg-gradient-to-t from-background via-transparent to-background/50" />
       </div>
