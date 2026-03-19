@@ -14,8 +14,7 @@ const slides = [
     badge: "Finexis Software",
     title: (
       <>
-        Infraestrutura tecnológica{" "}
-        <span className="text-gradient-red">para empresas que querem escalar.</span>
+        Infraestrutura tecnológica <span className="text-gradient-red">para empresas que querem escalar.</span>
       </>
     ),
     description:
@@ -26,8 +25,7 @@ const slides = [
     badge: "Ecossistema Tecnológico B2B",
     title: (
       <>
-        Automação inteligente{" "}
-        <span className="text-gradient-red">para dar escala ao seu negócio.</span>
+        Automação inteligente <span className="text-gradient-red">para dar escala ao seu negócio.</span>
       </>
     ),
     description:
@@ -38,8 +36,7 @@ const slides = [
     badge: "Ecossistema Tecnológico B2B",
     title: (
       <>
-        Tecnologia arquitetada{" "}
-        <span className="text-gradient-red">para suportar o seu crescimento.</span>
+        Tecnologia arquitetada <span className="text-gradient-red">para suportar o seu crescimento.</span>
       </>
     ),
     description:
@@ -50,8 +47,7 @@ const slides = [
     badge: "Ecossistema Tecnológico B2B",
     title: (
       <>
-        Suporte técnico contínuo,{" "}
-        <span className="text-gradient-red">24/7. Com especialistas reais.</span>
+        Suporte técnico contínuo, <span className="text-gradient-red">24/7. Com especialistas reais.</span>
       </>
     ),
     description:
@@ -59,16 +55,16 @@ const slides = [
   },
 ];
 
+const slopeKeyframes = [0, 0, 0, 0, 0, 0.5, 1, 1.5, 2, 2, 2, 2, 2, 2, 1.5, 1, 0.5, 0];
+
 const HeroSection = () => {
   const [current, setCurrent] = useState(0);
   const [bottomIndex, setBottomIndex] = useState(0);
-  const [filterActive, setFilterActive] = useState(false);
   const transitioningRef = useRef(false);
   const currentRef = useRef(0);
   const slopeRef = useRef<SVGFEFuncAElement>(null);
   const rafRef = useRef<number>();
 
-  // Preload all hero images
   useEffect(() => {
     allImages.forEach((src) => {
       const img = new Image();
@@ -76,31 +72,27 @@ const HeroSection = () => {
     });
   }, []);
 
-  const slopeKeyframes = [0, 0, 0, 0, 0, 0.5, 1, 1.5, 2, 2, 2, 2, 2, 2, 1.5, 1, 0.5, 0];
-
   const goTo = useCallback((index: number) => {
     if (transitioningRef.current || index === currentRef.current) return;
 
     transitioningRef.current = true;
-
-    // Bottom shows the TARGET image
     setBottomIndex(index);
-    setFilterActive(true);
-
-    if (slopeRef.current) {
-      slopeRef.current.setAttribute("slope", "0");
-    }
 
     const startTime = performance.now();
     const duration = 8000;
-    const segments = slopeKeyframes.length - 1;
 
     const tick = (time: number) => {
       const progress = Math.min((time - startTime) / duration, 1);
-      const pos = progress * segments;
-      const i = Math.min(Math.floor(pos), segments - 1);
-      const t = pos - i;
-      const slope = slopeKeyframes[i] + (slopeKeyframes[i + 1] - slopeKeyframes[i]) * t;
+
+      const t = progress * (slopeKeyframes.length - 1);
+      const i = Math.floor(t);
+      const frac = t - i;
+
+      const currentValue = slopeKeyframes[i];
+      const nextValue = slopeKeyframes[i + 1] ?? currentValue;
+
+      const slope = currentValue + (nextValue - currentValue) * frac;
+
       slopeRef.current?.setAttribute("slope", String(slope));
 
       if (progress < 1) {
@@ -109,7 +101,6 @@ const HeroSection = () => {
         currentRef.current = index;
         setCurrent(index);
         setBottomIndex(index);
-        setFilterActive(false);
         transitioningRef.current = false;
       }
     };
@@ -142,11 +133,10 @@ const HeroSection = () => {
 
   return (
     <section id="hero" className="relative min-h-screen flex items-center overflow-hidden pt-20">
-      {/* SVG Filter Definition */}
       <svg width="0" height="0" className="absolute">
         <defs>
-        <filter id="ink-dissolve" x="0%" y="0%" width="100%" height="100%">
-            <feTurbulence type="fractalNoise" baseFrequency=".012" />
+          <filter id="ink-dissolve" x="0%" y="0%" width="100%" height="100%">
+            <feTurbulence type="fractalNoise" baseFrequency="0.012" />
             <feColorMatrix type="luminanceToAlpha" />
             <feComponentTransfer>
               <feFuncA ref={slopeRef} type="linear" slope="0" />
@@ -160,7 +150,6 @@ const HeroSection = () => {
         </defs>
       </svg>
 
-      {/* BOTTOM layer — target image */}
       <div className="absolute inset-0 z-0">
         <img
           src={slides[bottomIndex].image}
@@ -171,11 +160,7 @@ const HeroSection = () => {
         <div className="absolute inset-0 bg-gradient-to-t from-background via-transparent to-background/50" />
       </div>
 
-      {/* TOP layer — current image with dissolve filter */}
-      <div
-        className="absolute inset-0 z-[1]"
-        style={filterActive ? { filter: "url(#ink-dissolve)" } : undefined}
-      >
+      <div className="absolute inset-0 z-[1]" style={{ filter: "url(#ink-dissolve)" }}>
         <img
           src={slides[current].image}
           alt=""
@@ -185,10 +170,8 @@ const HeroSection = () => {
         <div className="absolute inset-0 bg-gradient-to-t from-background via-transparent to-background/50" />
       </div>
 
-      {/* Glow effect */}
       <div className="absolute top-1/4 right-1/4 w-[600px] h-[600px] bg-primary/10 rounded-full blur-[150px] animate-glow-pulse z-[2]" />
 
-      {/* Content */}
       <div className="container mx-auto relative z-10">
         <AnimatePresence mode="wait">
           <motion.div
@@ -202,9 +185,7 @@ const HeroSection = () => {
             <span className="inline-block text-xs font-semibold tracking-widest uppercase text-primary mb-4 px-3 py-1 rounded-full border border-primary/30 bg-primary/10">
               ★ {slide.badge}
             </span>
-            <h1 className="text-4xl md:text-5xl lg:text-6xl font-extrabold leading-tight mb-6">
-              {slide.title}
-            </h1>
+            <h1 className="text-4xl md:text-5xl lg:text-6xl font-extrabold leading-tight mb-6">{slide.title}</h1>
             <p className="text-muted-foreground text-lg md:text-xl mb-8 max-w-lg leading-relaxed">
               {slide.description}
             </p>
@@ -225,7 +206,6 @@ const HeroSection = () => {
           </motion.div>
         </AnimatePresence>
 
-        {/* Carousel navigation */}
         <div className="flex items-center gap-3 mt-10">
           <button
             onClick={prev}
