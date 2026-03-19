@@ -145,16 +145,16 @@ const HeroSection = () => {
       {/* SVG Filter Definition */}
       <svg width="0" height="0" className="absolute">
         <defs>
-          <filter id="ink-dissolve" x="0%" y="0%" width="100%" height="100%">
-            <feTurbulence type="fractalNoise" baseFrequency=".015" numOctaves="4" />
+        <filter id="ink-dissolve" x="0%" y="0%" width="100%" height="100%">
+            <feTurbulence type="fractalNoise" baseFrequency=".012" />
             <feColorMatrix type="luminanceToAlpha" />
             <feComponentTransfer>
-              <feFuncA ref={slopeRef} type="linear" slope="50" />
+              <feFuncA ref={slopeRef} type="linear" slope="0" />
             </feComponentTransfer>
             <feComponentTransfer>
               <feFuncA type="discrete" tableValues="0 1" />
             </feComponentTransfer>
-            <feGaussianBlur stdDeviation="1.5" />
+            <feGaussianBlur stdDeviation="1" />
             <feComposite operator="in" in="SourceGraphic" />
           </filter>
         </defs>
