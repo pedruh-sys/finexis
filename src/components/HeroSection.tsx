@@ -57,14 +57,16 @@ const slides = [
 
 const HeroSection = () => {
   const [current, setCurrent] = useState(0);
+  const [nextIndex, setNextIndex] = useState<number | null>(null);
   const [bottomIndex, setBottomIndex] = useState(0);
   const [filterActive, setFilterActive] = useState(false);
+
   const transitioningRef = useRef(false);
   const currentRef = useRef(0);
   const slopeRef = useRef<SVGFEFuncAElement>(null);
   const rafRef = useRef<number>();
 
-  // Preload all hero images
+  // Preload images
   useEffect(() => {
     allImages.forEach((src) => {
       const img = new Image();
@@ -72,33 +74,29 @@ const HeroSection = () => {
     });
   }, []);
 
-  const goTo = useCallback((index: number) => {
+  const runDissolve = useCallback((index: number) => {
     if (transitioningRef.current || index === currentRef.current) return;
 
     transitioningRef.current = true;
 
-    // Bottom shows the TARGET image
     setBottomIndex(index);
     setFilterActive(true);
 
-    // Set slope high immediately
-    if (slopeRef.current) {
-      slopeRef.current.setAttribute("slope", "50");
-    }
+    slopeRef.current?.setAttribute("slope", "50");
 
     const startTime = performance.now();
-    const duration = 3000;
+    const duration = 1200;
 
     const tick = (time: number) => {
       const progress = Math.min((time - startTime) / duration, 1);
-      const eased = 1 - Math.pow(1 - progress, 2.5);
+      const eased = 1 - Math.pow(1 - progress, 3);
       const slope = 50 * (1 - eased);
+
       slopeRef.current?.setAttribute("slope", String(slope));
 
       if (progress < 1) {
         rafRef.current = requestAnimationFrame(tick);
       } else {
-        // Transition complete
         currentRef.current = index;
         setCurrent(index);
         setBottomIndex(index);
@@ -116,6 +114,11 @@ const HeroSection = () => {
     };
   }, []);
 
+  const goTo = useCallback((index: number) => {
+    if (index === currentRef.current) return;
+    setNextIndex(index);
+  }, []);
+
   const next = useCallback(() => {
     const nextIdx = (currentRef.current + 1) % slides.length;
     goTo(nextIdx);
@@ -131,14 +134,15 @@ const HeroSection = () => {
     return () => clearInterval(timer);
   }, [next]);
 
-  const slide = slides[current];
+  const activeIndex = nextIndex ?? current;
+  const slide = slides[activeIndex];
 
   return (
     <section id="hero" className="relative min-h-screen flex items-center overflow-hidden pt-20">
-      {/* SVG Filter Definition */}
+      {/* SVG FILTER */}
       <svg width="0" height="0" className="absolute">
         <defs>
-          <filter id="ink-dissolve" x="0%" y="0%" width="100%" height="100%">
+          <filter id="ink-dissolve">
             <feTurbulence type="fractalNoise" baseFrequency=".015" numOctaves="4" />
             <feColorMatrix type="luminanceToAlpha" />
             <feComponentTransfer>
@@ -153,97 +157,87 @@ const HeroSection = () => {
         </defs>
       </svg>
 
-      {/* BOTTOM layer — target image */}
+      {/* BOTTOM IMAGE */}
       <div className="absolute inset-0 z-0">
         <img
           src={slides[bottomIndex].image}
           alt=""
-          className="absolute right-0 top-0 h-full w-full object-cover object-right opacity-60 lg:opacity-80"
+          className="absolute right-0 top-0 h-full w-full object-cover object-right"
         />
         <div className="absolute inset-0 bg-gradient-to-r from-background via-background/90 to-transparent" />
         <div className="absolute inset-0 bg-gradient-to-t from-background via-transparent to-background/50" />
       </div>
 
-      {/* TOP layer — current image with dissolve filter */}
+      {/* TOP IMAGE COM DISSOLVE */}
       <div className="absolute inset-0 z-[1]" style={filterActive ? { filter: "url(#ink-dissolve)" } : undefined}>
         <img
           src={slides[current].image}
           alt=""
-          className="absolute right-0 top-0 h-full w-full object-cover object-right opacity-60 lg:opacity-80"
+          className="absolute right-0 top-0 h-full w-full object-cover object-right"
         />
         <div className="absolute inset-0 bg-gradient-to-r from-background via-background/90 to-transparent" />
         <div className="absolute inset-0 bg-gradient-to-t from-background via-transparent to-background/50" />
       </div>
 
-      {/* Glow effect */}
-      <div className="absolute top-1/4 right-1/4 w-[600px] h-[600px] bg-primary/10 rounded-full blur-[150px] animate-glow-pulse z-[2]" />
-
-      {/* Content */}
+      {/* CONTENT */}
       <div className="container mx-auto relative z-10">
         <AnimatePresence mode="wait">
           <motion.div
-            key={current}
+            key={activeIndex}
             className="max-w-2xl"
             initial={{ opacity: 0, x: -40 }}
             animate={{ opacity: 1, x: 0 }}
             exit={{ opacity: 0, x: 40 }}
-            transition={{ duration: 0.5 }}
+            transition={{ duration: 0.6 }}
+            onAnimationStart={() => {
+              if (nextIndex !== null) {
+                runDissolve(nextIndex);
+              }
+            }}
+            onAnimationComplete={() => {
+              if (nextIndex !== null) {
+                setNextIndex(null);
+              }
+            }}
           >
             <span className="inline-block text-xs font-semibold tracking-widest uppercase text-primary mb-4 px-3 py-1 rounded-full border border-primary/30 bg-primary/10">
               ★ {slide.badge}
             </span>
+
             <h1 className="text-4xl md:text-5xl lg:text-6xl font-extrabold leading-tight mb-6">{slide.title}</h1>
+
             <p className="text-muted-foreground text-lg md:text-xl mb-8 max-w-lg leading-relaxed">
               {slide.description}
             </p>
+
             <div className="flex flex-wrap gap-4">
-              <a
-                href="#ecosystem"
-                className="px-7 py-3.5 rounded-full font-semibold text-white bg-gradient-to-r from-primary via-[hsl(320,70%,40%)] to-[hsl(260,80%,50%)] hover:opacity-90 transition-opacity"
-              >
+              <a className="px-7 py-3.5 rounded-full font-semibold text-white bg-gradient-to-r from-primary via-[hsl(320,70%,40%)] to-[hsl(260,80%,50%)]">
                 Descubra a Finexis
               </a>
-              <a
-                href="#contact"
-                className="px-7 py-3.5 rounded-full font-semibold border-2 border-white/70 text-white hover:border-white transition-colors"
-              >
+
+              <a className="px-7 py-3.5 rounded-full font-semibold border-2 border-white/70 text-white">
                 Fale com especialistas
               </a>
             </div>
           </motion.div>
         </AnimatePresence>
 
-        {/* Carousel navigation */}
+        {/* NAV */}
         <div className="flex items-center gap-3 mt-10">
-          <button
-            onClick={prev}
-            className="w-10 h-10 rounded-full border border-border/50 flex items-center justify-center text-muted-foreground hover:text-foreground hover:border-primary/50 transition-all"
-            aria-label="Slide anterior"
-          >
-            <ChevronLeft className="w-5 h-5" />
+          <button onClick={prev} className="w-10 h-10 border flex items-center justify-center">
+            <ChevronLeft />
           </button>
 
-          <div className="flex items-center gap-2">
-            {slides.map((_, i) => (
-              <button
-                key={i}
-                onClick={() => goTo(i)}
-                aria-label={`Ir para slide ${i + 1}`}
-                className={`rounded-full transition-all duration-300 ${
-                  i === current
-                    ? "w-8 h-2 bg-gradient-to-r from-primary to-[hsl(260,80%,50%)]"
-                    : "w-2 h-2 bg-muted-foreground/40 hover:bg-muted-foreground/70"
-                }`}
-              />
-            ))}
-          </div>
+          {slides.map((_, i) => (
+            <button
+              key={i}
+              onClick={() => goTo(i)}
+              className={i === current ? "w-8 h-2 bg-primary" : "w-2 h-2 bg-gray-400"}
+            />
+          ))}
 
-          <button
-            onClick={next}
-            className="w-10 h-10 rounded-full border border-border/50 flex items-center justify-center text-muted-foreground hover:text-foreground hover:border-primary/50 transition-all"
-            aria-label="Próximo slide"
-          >
-            <ChevronRight className="w-5 h-5" />
+          <button onClick={next} className="w-10 h-10 border flex items-center justify-center">
+            <ChevronRight />
           </button>
         </div>
       </div>
