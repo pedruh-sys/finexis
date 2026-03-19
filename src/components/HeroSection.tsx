@@ -1,4 +1,4 @@
-import { useState, useEffect, useCallback } from "react";
+import { useState, useEffect, useCallback, useRef } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import heroImage1 from "@/assets/hero-image.png";
@@ -57,11 +57,67 @@ const slides = [
   },
 ];
 
+const DissolveFilter = ({ id, isRevealing }: { id: string; isRevealing: boolean }) => {
+  const animateRef = useRef<SVGAnimateElement>(null);
+
+  useEffect(() => {
+    if (animateRef.current && isRevealing) {
+      animateRef.current.beginElement();
+    }
+  }, [isRevealing]);
+
+  return (
+    <svg width="0" height="0" style={{ position: "absolute" }}>
+      <defs>
+        <filter id={id} x="0%" y="0%" width="100%" height="100%">
+          <feTurbulence type="fractalNoise" baseFrequency=".012" numOctaves="3" seed={Math.floor(Math.random() * 100)} />
+          <feColorMatrix type="luminanceToAlpha" />
+          <feComponentTransfer>
+            <feFuncA type="linear" slope={isRevealing ? "0" : "2"}>
+              <animate
+                ref={animateRef}
+                attributeName="slope"
+                values={isRevealing ? "0;0;0.3;0.8;1.2;1.6;2;2;2" : "2;2;1.6;1.2;0.8;0.3;0;0;0"}
+                dur="1.2s"
+                fill="freeze"
+                begin="indefinite"
+                calcMode="spline"
+                keySplines="0.4 0 0.2 1;0.4 0 0.2 1;0.4 0 0.2 1;0.4 0 0.2 1;0.4 0 0.2 1;0.4 0 0.2 1;0.4 0 0.2 1;0.4 0 0.2 1"
+              />
+            </feFuncA>
+          </feComponentTransfer>
+          <feComponentTransfer>
+            <feFuncA type="discrete" tableValues="0 1" />
+          </feComponentTransfer>
+          <feGaussianBlur stdDeviation="2" />
+          <feComposite operator="in" in="SourceGraphic" />
+        </filter>
+      </defs>
+    </svg>
+  );
+};
+
 const HeroSection = () => {
   const [current, setCurrent] = useState(0);
+  const [previous, setPrevious] = useState<number | null>(null);
+  const [isTransitioning, setIsTransitioning] = useState(false);
+  const filterId = useRef(`dissolve-${Date.now()}`);
 
-  const next = useCallback(() => setCurrent((c) => (c + 1) % slides.length), []);
-  const prev = useCallback(() => setCurrent((c) => (c - 1 + slides.length) % slides.length), []);
+  const goTo = useCallback((index: number) => {
+    if (isTransitioning) return;
+    setIsTransitioning(true);
+    setPrevious(current);
+    setCurrent(index);
+    // Update filter id to get new seed
+    filterId.current = `dissolve-${Date.now()}`;
+    setTimeout(() => {
+      setPrevious(null);
+      setIsTransitioning(false);
+    }, 1300);
+  }, [current, isTransitioning]);
+
+  const next = useCallback(() => goTo((current + 1) % slides.length), [current, goTo]);
+  const prev = useCallback(() => goTo((current - 1 + slides.length) % slides.length), [current, goTo]);
 
   useEffect(() => {
     const timer = setInterval(next, 7000);
@@ -69,28 +125,41 @@ const HeroSection = () => {
   }, [next]);
 
   const slide = slides[current];
+  const prevSlide = previous !== null ? slides[previous] : null;
 
   return (
     <section id="hero" className="relative min-h-screen flex items-center overflow-hidden pt-20">
-      {/* Background images */}
-      <AnimatePresence mode="wait">
-        <motion.div
-          key={current}
-          className="absolute inset-0 z-0"
-          initial={{ opacity: 0 }}
-          animate={{ opacity: 1 }}
-          exit={{ opacity: 0 }}
-          transition={{ duration: 0.6 }}
-        >
+      {/* SVG Filter Definition */}
+      <DissolveFilter id={filterId.current} isRevealing={true} />
+
+      {/* Previous image (fading out underneath) */}
+      {prevSlide && (
+        <div className="absolute inset-0 z-0">
           <img
-            src={slide.image}
+            src={prevSlide.image}
             alt=""
             className="absolute right-0 top-0 h-full w-full object-cover object-right opacity-60 lg:opacity-80"
           />
           <div className="absolute inset-0 bg-gradient-to-r from-background via-background/90 to-transparent" />
           <div className="absolute inset-0 bg-gradient-to-t from-background via-transparent to-background/50" />
-        </motion.div>
-      </AnimatePresence>
+        </div>
+      )}
+
+      {/* Current image with dissolve effect */}
+      <div
+        className="absolute inset-0 z-0"
+        style={{
+          filter: isTransitioning ? `url(#${filterId.current})` : undefined,
+        }}
+      >
+        <img
+          src={slide.image}
+          alt=""
+          className="absolute right-0 top-0 h-full w-full object-cover object-right opacity-60 lg:opacity-80"
+        />
+        <div className="absolute inset-0 bg-gradient-to-r from-background via-background/90 to-transparent" />
+        <div className="absolute inset-0 bg-gradient-to-t from-background via-transparent to-background/50" />
+      </div>
 
       {/* Glow effect */}
       <div className="absolute top-1/4 right-1/4 w-[600px] h-[600px] bg-primary/10 rounded-full blur-[150px] animate-glow-pulse z-0" />
@@ -145,7 +214,7 @@ const HeroSection = () => {
             {slides.map((_, i) => (
               <button
                 key={i}
-                onClick={() => setCurrent(i)}
+                onClick={() => goTo(i)}
                 aria-label={`Ir para slide ${i + 1}`}
                 className={`rounded-full transition-all duration-300 ${
                   i === current
