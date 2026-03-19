@@ -91,7 +91,7 @@ const HeroSection = () => {
 
       // Animate slope: 50 → 0 (current image dissolves away, revealing next underneath)
       const startTime = performance.now();
-      const duration = 1600;
+      const duration = 3000;
 
       const tick = (time: number) => {
         const progress = Math.min((time - startTime) / duration, 1);
