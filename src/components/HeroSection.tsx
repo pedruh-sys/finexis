@@ -1,5 +1,5 @@
 import { useState, useEffect, useCallback, useRef } from "react";
-import { motion, AnimatePresence } from "framer-motion";
+import { motion } from "framer-motion";
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import heroImage1 from "@/assets/hero-image.png";
 import heroImage2 from "@/assets/hero_02_img.png";
@@ -60,6 +60,7 @@ const slopeKeyframes = [0, 0, 0, 0, 0, 0.5, 1, 1.5, 2, 2, 2, 2, 2, 2, 1.5, 1, 0.
 const HeroSection = () => {
   const [current, setCurrent] = useState(0);
   const [bottomIndex, setBottomIndex] = useState(0);
+
   const transitioningRef = useRef(false);
   const currentRef = useRef(0);
   const slopeRef = useRef<SVGFEFuncAElement>(null);
@@ -76,7 +77,9 @@ const HeroSection = () => {
     if (transitioningRef.current || index === currentRef.current) return;
 
     transitioningRef.current = true;
+
     setBottomIndex(index);
+    setCurrent(index);
 
     const startTime = performance.now();
     const duration = 8000;
@@ -99,7 +102,6 @@ const HeroSection = () => {
         rafRef.current = requestAnimationFrame(tick);
       } else {
         currentRef.current = index;
-        setCurrent(index);
         setBottomIndex(index);
         transitioningRef.current = false;
       }
@@ -154,7 +156,7 @@ const HeroSection = () => {
         <img
           src={slides[bottomIndex].image}
           alt=""
-          className="absolute right-0 top-0 h-full w-full object-cover object-right opacity-60 lg:opacity-80"
+          className="absolute right-0 top-0 h-full w-full object-cover object-right"
         />
         <div className="absolute inset-0 bg-gradient-to-r from-background via-background/90 to-transparent" />
         <div className="absolute inset-0 bg-gradient-to-t from-background via-transparent to-background/50" />
@@ -164,7 +166,7 @@ const HeroSection = () => {
         <img
           src={slides[current].image}
           alt=""
-          className="absolute right-0 top-0 h-full w-full object-cover object-right opacity-60 lg:opacity-80"
+          className="absolute right-0 top-0 h-full w-full object-cover object-right"
         />
         <div className="absolute inset-0 bg-gradient-to-r from-background via-background/90 to-transparent" />
         <div className="absolute inset-0 bg-gradient-to-t from-background via-transparent to-background/50" />
@@ -173,38 +175,33 @@ const HeroSection = () => {
       <div className="absolute top-1/4 right-1/4 w-[600px] h-[600px] bg-primary/10 rounded-full blur-[150px] animate-glow-pulse z-[2]" />
 
       <div className="container mx-auto relative z-10">
-        <AnimatePresence mode="wait">
-          <motion.div
-            key={current}
-            className="max-w-2xl"
-            initial={{ opacity: 0, x: -40 }}
-            animate={{ opacity: 1, x: 0 }}
-            exit={{ opacity: 0, x: 40 }}
-            transition={{ duration: 0.5 }}
-          >
-            <span className="inline-block text-xs font-semibold tracking-widest uppercase text-primary mb-4 px-3 py-1 rounded-full border border-primary/30 bg-primary/10">
-              ★ {slide.badge}
-            </span>
-            <h1 className="text-4xl md:text-5xl lg:text-6xl font-extrabold leading-tight mb-6">{slide.title}</h1>
-            <p className="text-muted-foreground text-lg md:text-xl mb-8 max-w-lg leading-relaxed">
-              {slide.description}
-            </p>
-            <div className="flex flex-wrap gap-4">
-              <a
-                href="#ecosystem"
-                className="px-7 py-3.5 rounded-full font-semibold text-white bg-gradient-to-r from-primary via-[hsl(320,70%,40%)] to-[hsl(260,80%,50%)] hover:opacity-90 transition-opacity"
-              >
-                Descubra a Finexis
-              </a>
-              <a
-                href="#contact"
-                className="px-7 py-3.5 rounded-full font-semibold border-2 border-white/70 text-white hover:border-white transition-colors"
-              >
-                Fale com especialistas
-              </a>
-            </div>
-          </motion.div>
-        </AnimatePresence>
+        <motion.div
+          key={current}
+          className="max-w-2xl"
+          initial={{ opacity: 0 }}
+          animate={{ opacity: 1 }}
+          transition={{ duration: 1.2, ease: "easeOut" }}
+        >
+          <span className="inline-block text-xs font-semibold tracking-widest uppercase text-primary mb-4 px-3 py-1 rounded-full border border-primary/30 bg-primary/10">
+            ★ {slide.badge}
+          </span>
+          <h1 className="text-4xl md:text-5xl lg:text-6xl font-extrabold leading-tight mb-6">{slide.title}</h1>
+          <p className="text-muted-foreground text-lg md:text-xl mb-8 max-w-lg leading-relaxed">{slide.description}</p>
+          <div className="flex flex-wrap gap-4">
+            <a
+              href="#ecosystem"
+              className="px-7 py-3.5 rounded-full font-semibold text-white bg-gradient-to-r from-primary via-[hsl(320,70%,40%)] to-[hsl(260,80%,50%)] hover:opacity-90 transition-opacity"
+            >
+              Descubra a Finexis
+            </a>
+            <a
+              href="#contact"
+              className="px-7 py-3.5 rounded-full font-semibold border-2 border-white/70 text-white hover:border-white transition-colors"
+            >
+              Fale com especialistas
+            </a>
+          </div>
+        </motion.div>
 
         <div className="flex items-center gap-3 mt-10">
           <button
