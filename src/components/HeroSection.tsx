@@ -76,6 +76,8 @@ const HeroSection = () => {
     });
   }, []);
 
+  const slopeKeyframes = [0, 0, 0, 0, 0, 0.5, 1, 1.5, 2, 2, 2, 2, 2, 2, 1.5, 1, 0.5, 0];
+
   const goTo = useCallback((index: number) => {
     if (transitioningRef.current || index === currentRef.current) return;
 
@@ -85,24 +87,25 @@ const HeroSection = () => {
     setBottomIndex(index);
     setFilterActive(true);
 
-    // Set slope high immediately
     if (slopeRef.current) {
-      slopeRef.current.setAttribute("slope", "50");
+      slopeRef.current.setAttribute("slope", "0");
     }
 
     const startTime = performance.now();
-    const duration = 3000;
+    const duration = 8000;
+    const segments = slopeKeyframes.length - 1;
 
     const tick = (time: number) => {
       const progress = Math.min((time - startTime) / duration, 1);
-      const eased = 1 - Math.pow(1 - progress, 2.5);
-      const slope = 50 * (1 - eased);
+      const pos = progress * segments;
+      const i = Math.min(Math.floor(pos), segments - 1);
+      const t = pos - i;
+      const slope = slopeKeyframes[i] + (slopeKeyframes[i + 1] - slopeKeyframes[i]) * t;
       slopeRef.current?.setAttribute("slope", String(slope));
 
       if (progress < 1) {
         rafRef.current = requestAnimationFrame(tick);
       } else {
-        // Transition complete
         currentRef.current = index;
         setCurrent(index);
         setBottomIndex(index);
