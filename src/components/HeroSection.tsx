@@ -7,6 +7,12 @@ import heroImage3 from "@/assets/hero_03_img.png";
 import heroImage4 from "@/assets/hero_04_img.png";
 
 const allImages = [heroImage1, heroImage2, heroImage3, heroImage4];
+const slopeKeyframes = [0, 0, 0, 0, 0, 0.5, 1, 1.5, 2, 2, 2, 2, 2, 2, 1.5, 1, 0.5, 0];
+const slopeValues = slopeKeyframes.join(";");
+const transitionDuration = 8000;
+const autoplayDuration = 10000;
+const firstFullDissolveIndex = slopeKeyframes.indexOf(2);
+const swapDelay = (firstFullDissolveIndex / (slopeKeyframes.length - 1)) * transitionDuration;
 
 const slides = [
   {
@@ -59,12 +65,12 @@ const HeroSection = () => {
   const [current, setCurrent] = useState(0);
   const [bottomIndex, setBottomIndex] = useState(0);
   const [filterActive, setFilterActive] = useState(false);
+  const [animationCycle, setAnimationCycle] = useState(0);
   const transitioningRef = useRef(false);
   const currentRef = useRef(0);
-  const slopeRef = useRef<SVGFEFuncAElement>(null);
-  const rafRef = useRef<number>();
+  const swapTimeoutRef = useRef<number>();
+  const finishTimeoutRef = useRef<number>();
 
-  // Preload all hero images
   useEffect(() => {
     allImages.forEach((src) => {
       const img = new Image();
@@ -72,49 +78,43 @@ const HeroSection = () => {
     });
   }, []);
 
-  const goTo = useCallback((index: number) => {
-    if (transitioningRef.current || index === currentRef.current) return;
-
-    transitioningRef.current = true;
-
-    // Bottom shows the TARGET image
-    setBottomIndex(index);
-    setFilterActive(true);
-
-    // Set slope high immediately
-    if (slopeRef.current) {
-      slopeRef.current.setAttribute("slope", "50");
+  const clearTransitionTimers = useCallback(() => {
+    if (swapTimeoutRef.current) {
+      window.clearTimeout(swapTimeoutRef.current);
     }
 
-    const startTime = performance.now();
-    const duration = 3000;
+    if (finishTimeoutRef.current) {
+      window.clearTimeout(finishTimeoutRef.current);
+    }
+  }, []);
 
-    const tick = (time: number) => {
-      const progress = Math.min((time - startTime) / duration, 1);
-      const eased = 1 - Math.pow(1 - progress, 2.5);
-      const slope = 50 * (1 - eased);
-      slopeRef.current?.setAttribute("slope", String(slope));
+  const goTo = useCallback(
+    (index: number) => {
+      if (transitioningRef.current || index === currentRef.current) return;
 
-      if (progress < 1) {
-        rafRef.current = requestAnimationFrame(tick);
-      } else {
-        // Transition complete
+      clearTransitionTimers();
+      transitioningRef.current = true;
+      setBottomIndex(index);
+      setFilterActive(true);
+      setAnimationCycle((cycle) => cycle + 1);
+
+      swapTimeoutRef.current = window.setTimeout(() => {
         currentRef.current = index;
         setCurrent(index);
+      }, swapDelay);
+
+      finishTimeoutRef.current = window.setTimeout(() => {
         setBottomIndex(index);
         setFilterActive(false);
         transitioningRef.current = false;
-      }
-    };
-
-    rafRef.current = requestAnimationFrame(tick);
-  }, []);
+      }, transitionDuration);
+    },
+    [clearTransitionTimers],
+  );
 
   useEffect(() => {
-    return () => {
-      if (rafRef.current) cancelAnimationFrame(rafRef.current);
-    };
-  }, []);
+    return () => clearTransitionTimers();
+  }, [clearTransitionTimers]);
 
   const next = useCallback(() => {
     const nextIdx = (currentRef.current + 1) % slides.length;
@@ -127,33 +127,42 @@ const HeroSection = () => {
   }, [goTo]);
 
   useEffect(() => {
-    const timer = setInterval(next, 10000);
-    return () => clearInterval(timer);
+    const timer = window.setInterval(next, autoplayDuration);
+    return () => window.clearInterval(timer);
   }, [next]);
 
   const slide = slides[current];
 
   return (
     <section id="hero" className="relative min-h-screen flex items-center overflow-hidden pt-20">
-      {/* SVG Filter Definition */}
-      <svg width="0" height="0" className="absolute">
+      <svg width="0" height="0" className="absolute" aria-hidden="true" focusable="false">
         <defs>
-          <filter id="ink-dissolve" x="0%" y="0%" width="100%" height="100%">
-            <feTurbulence type="fractalNoise" baseFrequency=".015" numOctaves="4" />
+          <filter id="turbulent-dissolve" x="0%" y="0%" width="100%" height="100%">
+            <feTurbulence type="fractalNoise" baseFrequency="0.012" />
             <feColorMatrix type="luminanceToAlpha" />
             <feComponentTransfer>
-              <feFuncA ref={slopeRef} type="linear" slope="50" />
+              <feFuncA type="linear" slope="0">
+                {filterActive ? (
+                  <animate
+                    key={animationCycle}
+                    attributeName="slope"
+                    values={slopeValues}
+                    dur="8s"
+                    repeatCount="1"
+                    fill="freeze"
+                  />
+                ) : null}
+              </feFuncA>
             </feComponentTransfer>
             <feComponentTransfer>
               <feFuncA type="discrete" tableValues="0 1" />
             </feComponentTransfer>
-            <feGaussianBlur stdDeviation="1.5" />
+            <feGaussianBlur stdDeviation="1" />
             <feComposite operator="in" in="SourceGraphic" />
           </filter>
         </defs>
       </svg>
 
-      {/* BOTTOM layer — target image */}
       <div className="absolute inset-0 z-0">
         <img
           src={slides[bottomIndex].image}
@@ -164,8 +173,7 @@ const HeroSection = () => {
         <div className="absolute inset-0 bg-gradient-to-t from-background via-transparent to-background/50" />
       </div>
 
-      {/* TOP layer — current image with dissolve filter */}
-      <div className="absolute inset-0 z-[1]" style={filterActive ? { filter: "url(#ink-dissolve)" } : undefined}>
+      <div className="absolute inset-0 z-[1]" style={filterActive ? { filter: "url(#turbulent-dissolve)" } : undefined}>
         <img
           src={slides[current].image}
           alt=""
@@ -175,10 +183,8 @@ const HeroSection = () => {
         <div className="absolute inset-0 bg-gradient-to-t from-background via-transparent to-background/50" />
       </div>
 
-      {/* Glow effect */}
       <div className="absolute top-1/4 right-1/4 w-[600px] h-[600px] bg-primary/10 rounded-full blur-[150px] animate-glow-pulse z-[2]" />
 
-      {/* Content */}
       <div className="container mx-auto relative z-10">
         <AnimatePresence mode="wait">
           <motion.div
@@ -213,7 +219,6 @@ const HeroSection = () => {
           </motion.div>
         </AnimatePresence>
 
-        {/* Carousel navigation */}
         <div className="flex items-center gap-3 mt-10">
           <button
             onClick={prev}
