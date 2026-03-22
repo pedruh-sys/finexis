@@ -12,6 +12,7 @@ import SetPassword from "./pages/SetPassword.tsx";
 import ResetPassword from "./pages/ResetPassword.tsx";
 import DashboardHome from "./pages/dashboard/DashboardHome.tsx";
 import LeadsPage from "./pages/dashboard/LeadsPage.tsx";
+import AnalyticsPage from "./pages/dashboard/AnalyticsPage.tsx";
 import UsersPage from "./pages/dashboard/UsersPage.tsx";
 
 const queryClient = new QueryClient();
