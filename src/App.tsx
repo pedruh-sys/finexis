@@ -31,6 +31,7 @@ const App = () => (
             <Route path="/reset-password" element={<ResetPassword />} />
             <Route path="/dashboard" element={<DashboardHome />} />
             <Route path="/dashboard/leads" element={<LeadsPage />} />
+            <Route path="/dashboard/analytics" element={<AnalyticsPage />} />
             <Route path="/dashboard/users" element={<UsersPage />} />
             {/* ADD ALL CUSTOM ROUTES ABOVE THE CATCH-ALL "*" ROUTE */}
             <Route path="*" element={<NotFound />} />

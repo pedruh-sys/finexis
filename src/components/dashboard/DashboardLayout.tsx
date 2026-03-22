@@ -8,6 +8,7 @@ import { Loader2 } from "lucide-react";
 const navItems = [
   { label: "Dashboard", icon: LayoutDashboard, path: "/dashboard" },
   { label: "Leads", icon: FileText, path: "/dashboard/leads" },
+  { label: "Analytics", icon: BarChart3, path: "/dashboard/analytics" },
   { label: "Usuários", icon: Users, path: "/dashboard/users", adminOnly: true },
 ];
 
