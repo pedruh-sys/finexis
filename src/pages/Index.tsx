@@ -8,8 +8,11 @@ import DigitalBusinessSection from "@/components/DigitalBusinessSection";
 import PaymentSection from "@/components/PaymentSection";
 import ContactSection from "@/components/ContactSection";
 import Footer from "@/components/Footer";
+import { useTracking } from "@/hooks/useTracking";
 
 const Index = () => {
+  useTracking();
+
   return (
     <div className="min-h-screen">
       <Navbar />
