@@ -61,22 +61,17 @@ function getUTMParams() {
 }
 
 function sendEvent(data: Record<string, any>) {
-  // Use sendBeacon for reliability, fall back to fetch
   const payload = JSON.stringify(data);
-  if (navigator.sendBeacon) {
-    const blob = new Blob([payload], { type: "application/json" });
-    navigator.sendBeacon(TRACKING_URL + `?apikey=${ANON_KEY}`, blob);
-  } else {
-    fetch(TRACKING_URL, {
-      method: "POST",
-      headers: {
-        "Content-Type": "application/json",
-        apikey: ANON_KEY,
-      },
-      body: payload,
-      keepalive: true,
-    }).catch(() => {});
-  }
+  fetch(TRACKING_URL, {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json",
+      apikey: ANON_KEY,
+      Authorization: `Bearer ${ANON_KEY}`,
+    },
+    body: payload,
+    keepalive: true,
+  }).catch(() => {});
 }
 
 export function trackEvent(eventType: string, eventLabel?: string) {
