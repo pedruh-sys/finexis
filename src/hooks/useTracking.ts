@@ -32,10 +32,10 @@ function getDeviceType(): string {
 function getBrowser(): string {
   const ua = navigator.userAgent;
   if (ua.includes("Firefox")) return "Firefox";
+  if (ua.includes("OPR") || ua.includes("Opera")) return "Opera";
   if (ua.includes("Edg")) return "Edge";
   if (ua.includes("Chrome")) return "Chrome";
   if (ua.includes("Safari")) return "Safari";
-  if (ua.includes("Opera") || ua.includes("OPR")) return "Opera";
   return "Other";
 }
 
