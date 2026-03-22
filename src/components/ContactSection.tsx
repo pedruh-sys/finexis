@@ -51,6 +51,7 @@ const ContactSection = () => {
         return;
       }
 
+      trackEvent("contact_form", result.data.email);
       toast.success("Mensagem enviada com sucesso! Entraremos em contato em breve.");
       setForm({ nome: "", empresa: "", email: "", cargo: "", telefone: "", mensagem: "" });
     } catch (err) {
