@@ -96,7 +96,6 @@ export function useTracking() {
   const lastPath = useRef<string | null>(null);
 
   useEffect(() => {
-    // Avoid duplicate tracking on same path
     if (lastPath.current === location.pathname) return;
     lastPath.current = location.pathname;
 
@@ -105,5 +104,10 @@ export function useTracking() {
     if (location.pathname === "/login") return;
 
     trackEvent("pageview");
+
+    // Clean UTM params from URL without reload
+    if (window.location.search) {
+      window.history.replaceState({}, "", window.location.pathname);
+    }
   }, [location.pathname]);
 }
