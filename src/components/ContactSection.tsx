@@ -1,6 +1,7 @@
 import { motion } from "framer-motion";
 import { useState } from "react";
 import { MessageCircle, Send, Loader2 } from "lucide-react";
+import { trackEvent } from "@/hooks/useTracking";
 import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
 import { z } from "zod";
