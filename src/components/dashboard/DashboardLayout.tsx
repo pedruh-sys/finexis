@@ -1,13 +1,14 @@
 import { ReactNode } from "react";
 import { useNavigate, useLocation, Navigate } from "react-router-dom";
 import { useAuth } from "@/hooks/useAuth";
-import { LayoutDashboard, Users, FileText, LogOut, Menu, X } from "lucide-react";
+import { LayoutDashboard, Users, FileText, LogOut, Menu, X, BarChart3 } from "lucide-react";
 import { useState } from "react";
 import { Loader2 } from "lucide-react";
 
 const navItems = [
   { label: "Dashboard", icon: LayoutDashboard, path: "/dashboard" },
   { label: "Leads", icon: FileText, path: "/dashboard/leads" },
+  { label: "Analytics", icon: BarChart3, path: "/dashboard/analytics" },
   { label: "Usuários", icon: Users, path: "/dashboard/users", adminOnly: true },
 ];
 

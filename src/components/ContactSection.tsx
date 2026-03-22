@@ -1,6 +1,7 @@
 import { motion } from "framer-motion";
 import { useState } from "react";
 import { MessageCircle, Send, Loader2 } from "lucide-react";
+import { trackEvent } from "@/hooks/useTracking";
 import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
 import { z } from "zod";
@@ -50,6 +51,7 @@ const ContactSection = () => {
         return;
       }
 
+      trackEvent("contact_form", result.data.email);
       toast.success("Mensagem enviada com sucesso! Entraremos em contato em breve.");
       setForm({ nome: "", empresa: "", email: "", cargo: "", telefone: "", mensagem: "" });
     } catch (err) {
