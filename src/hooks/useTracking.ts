@@ -1,5 +1,6 @@
 import { useEffect, useRef } from "react";
 import { useLocation } from "react-router-dom";
+import { canTrack, onConsentChange, readChoice } from "@/lib/consent";
 
 const TRACKING_URL = `${import.meta.env.VITE_SUPABASE_URL}/functions/v1/track-event`;
 const ANON_KEY = import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY;
@@ -60,7 +61,8 @@ function getUTMParams() {
   };
 }
 
-function sendEvent(data: Record<string, any>) {
+function sendEvent(data: Record<string, unknown>) {
+  if (readChoice("analytics") !== "granted") return;
   const payload = JSON.stringify(data);
   fetch(TRACKING_URL, {
     method: "POST",
@@ -74,8 +76,8 @@ function sendEvent(data: Record<string, any>) {
   }).catch(() => {});
 }
 
-export function trackEvent(eventType: string, eventLabel?: string) {
-  const utms = getUTMParams();
+export async function trackEvent(eventType: string, eventLabel?: string, utms = getUTMParams()) {
+  if (!(await canTrack("analytics")) || readChoice("analytics") !== "granted") return;
   sendEvent({
     page_path: window.location.pathname,
     page_title: document.title,
@@ -87,7 +89,8 @@ export function trackEvent(eventType: string, eventLabel?: string) {
     visitor_id: getVisitorId(),
     session_id: getSessionId(),
     event_type: eventType,
-    event_label: eventLabel,
+    // Form tracking stays internal; never retain its email as an analytics label.
+    event_label: eventType === "contact_form" ? undefined : eventLabel,
   });
 }
 
@@ -103,11 +106,20 @@ export function useTracking() {
     if (location.pathname.startsWith("/dashboard")) return;
     if (location.pathname === "/login") return;
 
-    trackEvent("pageview");
+    const utms = getUTMParams();
+    let sent = false;
+    const trackPage = () => {
+      if (sent || readChoice("analytics") !== "granted") return;
+      sent = true;
+      void trackEvent("pageview", undefined, utms);
+    };
+    trackPage();
+    const stop = onConsentChange(trackPage);
 
     // Clean UTM params from URL without reload
     if (window.location.search) {
       window.history.replaceState({}, "", window.location.pathname);
     }
+    return stop;
   }, [location.pathname]);
 }

@@ -14,6 +14,7 @@ import DashboardHome from "./pages/dashboard/DashboardHome.tsx";
 import LeadsPage from "./pages/dashboard/LeadsPage.tsx";
 import AnalyticsPage from "./pages/dashboard/AnalyticsPage.tsx";
 import UsersPage from "./pages/dashboard/UsersPage.tsx";
+import PrivacyPage from "./pages/PrivacyPage";
 
 const queryClient = new QueryClient();
 
@@ -26,6 +27,7 @@ const App = () => (
         <AuthProvider>
           <Routes>
             <Route path="/" element={<Index />} />
+            <Route path="/privacidade" element={<PrivacyPage />} />
             <Route path="/login" element={<Login />} />
             <Route path="/set-password" element={<SetPassword />} />
             <Route path="/reset-password" element={<ResetPassword />} />
@@ -36,9 +38,9 @@ const App = () => (
             {/* ADD ALL CUSTOM ROUTES ABOVE THE CATCH-ALL "*" ROUTE */}
             <Route path="*" element={<NotFound />} />
           </Routes>
+          <CookieConsent />
         </AuthProvider>
       </BrowserRouter>
-      <CookieConsent />
     </TooltipProvider>
   </QueryClientProvider>
 );

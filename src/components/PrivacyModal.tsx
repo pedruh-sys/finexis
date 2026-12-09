@@ -88,6 +88,11 @@ const sections = [
           <li>Melhorar a performance das páginas</li>
         </ul>
         <p>O usuário pode gerenciar ou desativar cookies nas configurações do navegador.</p>
+        <p>O Google Tag Manager centraliza as tags de análise e marketing. Antes de uma escolha, os sinais de análise, publicidade e personalização ficam negados para todos os visitantes. Cookies de hospedagem e segurança permanecem necessários.</p>
+        <p>A análise interna da Finexis só envia eventos opcionais após autorização para análise. A contagem de visitas da hospedagem Lovable continua sem identificar o visitante; cliques dependem da permissão de análise.</p>
+        <p>Google Analytics e Meta Pixel não são instalados diretamente nesta etapa. Quando configurados no gerenciador, poderão receber dados de navegação para análise, mensuração de campanhas e publicidade personalizada, apenas conforme as categorias autorizadas e as regras das respectivas tags. Não enviamos dados pessoais ou financeiros ao Data Layer.</p>
+        <p>As preferências são salvas separadamente por finalidade no navegador, com data e versão do aviso. Uma aceitação dura até 365 dias; uma recusa é consultada novamente após 183 dias sem conceder autorização automaticamente. O sinal global de privacidade do navegador prevalece sobre uma aceitação.</p>
+        <p>Use “Configurações de cookies” no rodapé para alterar ou revogar suas escolhas. A revogação interrompe novos eventos opcionais da análise interna e atualiza imediatamente os sinais das tags gerenciadas; não apaga dados já enviados. Tags externas devem ser configuradas no gerenciador para respeitar a recusa e a revogação.</p>
       </>
     ),
   },
@@ -142,6 +147,18 @@ const sections = [
   },
 ];
 
+export const PrivacyContent = () => (
+  <div className="space-y-6 text-sm leading-relaxed text-muted-foreground">
+    {sections.map((section, i) => {
+      const Icon = sectionIcons[i];
+      return <section key={section.title} className="space-y-2">
+        <div className="flex items-center gap-2 text-foreground">{Icon && <Icon className="w-4 h-4 text-primary" />}<h2 className="text-lg font-semibold">{section.title}</h2></div>
+        <div className="space-y-2">{section.content}</div>
+      </section>;
+    })}
+  </div>
+);
+
 const PrivacyModal = ({ open, onOpenChange }: PrivacyModalProps) => {
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
@@ -156,20 +173,7 @@ const PrivacyModal = ({ open, onOpenChange }: PrivacyModalProps) => {
             </div>
           </DialogHeader>
 
-          <div className="space-y-6 text-sm leading-relaxed text-muted-foreground">
-            {sections.map((section, i) => {
-              const Icon = sectionIcons[i];
-              return (
-                <div key={i} className="space-y-2">
-                  <div className="flex items-center gap-2 text-foreground">
-                    <Icon className="w-4 h-4 text-primary" />
-                    <h3 className="text-lg font-semibold">{section.title}</h3>
-                  </div>
-                  <div className="space-y-2">{section.content}</div>
-                </div>
-              );
-            })}
-          </div>
+          <PrivacyContent />
         </ScrollArea>
       </DialogContent>
     </Dialog>

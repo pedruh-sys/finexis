@@ -4,6 +4,8 @@ import logoFinexis from "@/assets/logo-finexis.png";
 import SecurityModal from "@/components/SecurityModal";
 import PrivacyModal from "@/components/PrivacyModal";
 import TermsModal from "@/components/TermsModal";
+import { Link } from "react-router-dom";
+import { CookieSettingsLink } from "@/components/CookieConsent";
 
 const Footer = () => {
   const [securityOpen, setSecurityOpen] = useState(false);
@@ -60,7 +62,8 @@ const Footer = () => {
           <div>
             <h4 className="font-semibold mb-4 text-foreground">Legal</h4>
             <ul className="space-y-3 text-sm text-muted-foreground">
-              <li><button onClick={() => setPrivacyOpen(true)} className="hover:text-foreground transition-colors">Políticas de Privacidade</button></li>
+              <li><Link to="/privacidade" className="hover:text-foreground transition-colors">Políticas de Privacidade</Link></li>
+              <li><CookieSettingsLink /></li>
               <li><button onClick={() => setTermsOpen(true)} className="hover:text-foreground transition-colors">Termos de Uso</button></li>
               <li>
                 <button onClick={() => setSecurityOpen(true)} className="hover:text-foreground transition-colors">
